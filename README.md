@@ -1,4 +1,8 @@
-# Pyro 🔥
+<img src="assets/readme-studio.svg" width="100%" alt="Pyro — project banner" />
+
+# Pyro
+
+[Run locally](#run) · [Cleaning mode](#cleaning-mode) · [Roadmap](#development-roadmap)
 
 A lightweight illustrated dragon companion for macOS, combining productivity, personality and automation.
 
@@ -44,3 +48,7 @@ This is not a security lock. Power/Touch ID, special hardware buttons, secure in
 ## Architecture and status
 
 Swift/AppKit, SwiftUI, Core Animation, Core Graphics, Swift Package Manager and bundled PNG artwork. The event tap is created only while cleaning; there is no permanent keyboard listener. Nap mode suspends recurring character updates, but an active Pomodoro may still update. The app stays resident in memory. No actual CPU, energy or RAM benchmark is claimed. Native macOS build and real-device safety tests are required; no license selected yet.
+
+---
+
+Part of [Mariam Khalid's project studio](https://github.com/mariamkhalid01).
