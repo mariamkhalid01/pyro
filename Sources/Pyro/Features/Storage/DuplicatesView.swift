@@ -99,11 +99,11 @@ struct DuplicatesView: View {
                                 Toggle("Remove \(f.name)", isOn: Binding(get: { dupes.selected.contains(f.path) }, set: { dupes.set(f, in: g, marked: $0) })).labelsHidden()
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(f.name).lineLimit(1).truncationMode(.middle)
-                                    Text(Finder.pretty((f.path as NSString).deletingLastPathComponent)).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                                    Text(Finder.pretty((f.path as NSString).deletingLastPathComponent)).font(.system(size: 11)).foregroundStyle(Design.soft).lineLimit(1).truncationMode(.middle)
                                 }
                                 Spacer()
-                                if !dupes.selected.contains(f.path) { Text("Keep").font(.system(size: 11)).foregroundStyle(Design.teal) }
-                                Text(f.modified.formatted(date: .abbreviated, time: .omitted)).foregroundStyle(.secondary).font(.system(size: 12))
+                                if !dupes.selected.contains(f.path) { Text("Keep").font(.system(size: 11)).foregroundStyle(Design.good) }
+                                Text(f.modified.formatted(date: .abbreviated, time: .omitted)).foregroundStyle(Design.soft).font(.system(size: 12))
                             }
                             .font(.system(size: 13))
                             .contextMenu { Button("Show in Finder") { Finder.reveal(f.path) } }
@@ -112,7 +112,7 @@ struct DuplicatesView: View {
                         Text("\(g.files.count) copies, \(g.bytes.bytes) each").monospacedDigit()
                     }
                 }
-                if groups.count > 500 { Text("Showing the 500 largest of \(groups.count) sets.").foregroundStyle(.secondary) }
+                if groups.count > 500 { Text("Showing the 500 largest of \(groups.count) sets.").foregroundStyle(Design.soft) }
             }
             .listStyle(.inset).scrollContentBackground(.hidden).padding(.horizontal, Design.gutter - 16)
             let bytes = groups.reduce(Int64(0)) { sum, g in sum + g.bytes * Int64(g.files.filter { dupes.selected.contains($0.path) }.count) }

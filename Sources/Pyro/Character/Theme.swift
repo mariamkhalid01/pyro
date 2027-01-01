@@ -5,12 +5,31 @@ final class FirstMouseHostingView<Content: View>: NSHostingView<Content> {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 
+/// Pyro's own colours. The ground is the colour of his wings, and the accent is his fire.
+struct LairColours {
+    let ground, deep, lift, flame, ink, text, soft: NSColor
+
+    static let pyro = LairColours(ground: NSColor(hex: 0x0F2C35), deep: NSColor(hex: 0x0A2129), lift: NSColor(hex: 0x18404C),
+                                  flame: NSColor(hex: 0xFFB23E), ink: NSColor(hex: 0x2C1503), text: NSColor(hex: 0xF8EEDC), soft: NSColor(hex: 0xA9C0BE))
+}
+
+extension NSColor {
+    convenience init(hex: Int) {
+        self.init(srgbRed: CGFloat(hex >> 16 & 255) / 255, green: CGFloat(hex >> 8 & 255) / 255, blue: CGFloat(hex & 255) / 255, alpha: 1)
+    }
+    func mixed(_ amount: CGFloat, with other: NSColor) -> NSColor { blended(withFraction: amount, of: other) ?? self }
+    static func adaptive(light: NSColor, dark: NSColor) -> NSColor {
+        NSColor(name: nil) { $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light }
+    }
+}
+
+/// Fixed colours for the small panels that float over other apps, where the background is unknown.
 enum PyroTheme {
-    static let surface = NSColor(srgbRed: 0.13, green: 0.10, blue: 0.12, alpha: 1)
-    static let border = NSColor(srgbRed: 0.48, green: 0.21, blue: 0.18, alpha: 1)
-    static let ember = NSColor(srgbRed: 0.98, green: 0.35, blue: 0.20, alpha: 1)
-    static let gold = NSColor(srgbRed: 1, green: 0.76, blue: 0.36, alpha: 1)
-    static let cream = NSColor(srgbRed: 1, green: 0.94, blue: 0.85, alpha: 1)
-    static let teal = NSColor(srgbRed: 0.24, green: 0.61, blue: 0.60, alpha: 1)
-    static let track = NSColor(srgbRed: 0.22, green: 0.15, blue: 0.17, alpha: 1)
+    private static let c = LairColours.pyro
+    static var surface: NSColor { c.deep }
+    static var border: NSColor { c.lift }
+    static var flame: NSColor { c.flame }
+    static var cream: NSColor { c.text }
+    static var track: NSColor { c.lift }
+    static let warning = NSColor(hex: 0xFFC45C)
 }

@@ -1,0 +1,56 @@
+# Pushing a tag such as v2.0.0 tests Pyro, builds the disk image and publishes a release with it.
+# Signing and notarizing happen only when the repository has the secrets listed in docs/developer/building-and-releasing.md.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: macos-15
+    env:
+      CERTIFICATE: ${{ secrets.DEVELOPER_ID_P12 }}
+      NOTARY_KEY: ${{ secrets.NOTARY_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check that the tag matches the app's version
+        run: |
+          VERSION="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Info.plist)"
+          if [[ "$GITHUB_REF_NAME" != "v$VERSION" ]]; then echo "::error::Tag $GITHUB_REF_NAME does not match version $VERSION in Info.plist"; exit 1; fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+      - run: swift test
+      - name: Prepare signing
+        if: env.CERTIFICATE != ''
+        env:
+          CERTIFICATE_PASSWORD: ${{ secrets.DEVELOPER_ID_P12_PASSWORD }}
+          SIGN_ID: ${{ secrets.DEVELOPER_ID_NAME }}
+        run: |
+          KEYCHAIN="$RUNNER_TEMP/signing.keychain-db"; PASS="$(uuidgen)"
+          security create-keychain -p "$PASS" "$KEYCHAIN"
+          security set-keychain-settings -lut 3600 "$KEYCHAIN"
+          security unlock-keychain -p "$PASS" "$KEYCHAIN"
+          echo "$CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
+          security import "$RUNNER_TEMP/certificate.p12" -P "$CERTIFICATE_PASSWORD" -T /usr/bin/codesign -k "$KEYCHAIN"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$PASS" "$KEYCHAIN" > /dev/null
+          security list-keychains -d user -s "$KEYCHAIN" login.keychain-db
+          rm "$RUNNER_TEMP/certificate.p12"
+          echo "PYRO_SIGN_ID=$SIGN_ID" >> "$GITHUB_ENV"
+      - name: Prepare notarizing
+        if: env.CERTIFICATE != '' && env.NOTARY_KEY != ''
+        env:
+          KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          ISSUER: ${{ secrets.NOTARY_ISSUER_ID }}
+        run: |
+          echo "$NOTARY_KEY" > "$RUNNER_TEMP/notary.p8"
+          xcrun notarytool store-credentials pyro --key "$RUNNER_TEMP/notary.p8" --key-id "$KEY_ID" --issuer "$ISSUER"
+          rm "$RUNNER_TEMP/notary.p8"
+          echo "PYRO_NOTARY_PROFILE=pyro" >> "$GITHUB_ENV"
+      - run: bash scripts/package.sh
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTES="docs/releases/$VERSION.md"
+          gh release create "$GITHUB_REF_NAME" ".build/dist/Pyro-$VERSION.dmg" ".build/dist/Pyro-$VERSION.dmg.sha256" \
+            --verify-tag --title "Pyro $VERSION" --notes-file "$NOTES"

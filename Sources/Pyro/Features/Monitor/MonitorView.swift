@@ -24,7 +24,7 @@ struct MonitorView: View {
     private var cpu: some View {
         let c = monitor.latest?.cpu
         return Metric(title: "Processor", value: c.map { percent($0.total) } ?? "–", detail: c.map { "\(percent($0.user)) apps, \(percent($0.system)) system" } ?? "Measuring") {
-            LiveChart(samples: monitor.samples, series: [("Processor", Design.seriesA, { $0.cpu.total * 100 })], top: 100) { "\(Int($0.rounded()))%" }
+            LiveChart(samples: monitor.samples, series: [("Processor", Design.accent, { $0.cpu.total * 100 })], top: 100) { "\(Int($0.rounded()))%" }
         }
     }
 
@@ -33,14 +33,14 @@ struct MonitorView: View {
         return Metric(title: "Memory", value: m.map { "\($0.used.memory) of \($0.total.memory)" } ?? "–",
                       detail: m.map { "Pressure \(pressure($0.pressure)) · \($0.cached.memory) cached · \($0.swap.memory) swap" } ?? "Measuring",
                       warning: m.map { $0.pressure != .normal } ?? false) {
-            LiveChart(samples: monitor.samples, series: [("Used", Design.seriesA, { $0.memory.fraction * 100 })], top: 100) { "\(Int($0.rounded()))%" }
+            LiveChart(samples: monitor.samples, series: [("Used", Design.accent, { $0.memory.fraction * 100 })], top: 100) { "\(Int($0.rounded()))%" }
         }
     }
 
     private var network: some View {
         let n = monitor.latest?.network
         return Metric(title: "Network", value: n.map { rate($0.received + $0.sent) } ?? "–", detail: n.map { "\(rate($0.received)) down, \(rate($0.sent)) up" } ?? "Measuring") {
-            LiveChart(samples: monitor.samples, series: [("Down", Design.seriesB, { $0.network.received }), ("Up", Design.seriesA, { $0.network.sent })], top: nil, format: rate)
+            LiveChart(samples: monitor.samples, series: [("Down", Design.second, { $0.network.received }), ("Up", Design.accent, { $0.network.sent })], top: nil, format: rate)
         }
     }
 
@@ -69,12 +69,12 @@ struct MonitorView: View {
                 ForEach(rows) { r in
                     HStack(spacing: 12) {
                         if let path = r.icon { Image(nsImage: NSWorkspace.shared.icon(forFile: path)).resizable().frame(width: 20, height: 20) }
-                        else { Image(systemName: "gearshape").foregroundStyle(.secondary).frame(width: 20) }
+                        else { Image(systemName: "gearshape").foregroundStyle(Design.soft).frame(width: 20) }
                         Text(r.name).lineLimit(1)
-                        if r.count > 1 { Text("\(r.count) processes").font(.system(size: 11)).foregroundStyle(.secondary) }
+                        if r.count > 1 { Text("\(r.count) processes").font(.system(size: 11)).foregroundStyle(Design.soft) }
                         Spacer()
                         Text(percent(r.cpu)).frame(width: 64, alignment: .trailing)
-                        Text(r.memory.memory).foregroundStyle(.secondary).frame(width: 84, alignment: .trailing)
+                        Text(r.memory.memory).foregroundStyle(Design.soft).frame(width: 84, alignment: .trailing)
                         Menu {
                             if let path = r.icon { Button("Quit \(r.name)…") { quit(path, r.name) }; Button("Show in Finder") { Finder.reveal(path) } }
                             else if !r.path.isEmpty { Button("Show in Finder") { Finder.reveal(r.path) } }
@@ -132,11 +132,11 @@ private struct Metric<Content: View>: View {
     @ViewBuilder var content: Content
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(.system(size: 13, weight: .semibold)).foregroundStyle(.secondary)
+            Text(title).font(.system(size: 13, weight: .semibold)).foregroundStyle(Design.text)
             Text(value).font(.system(size: 24, weight: .medium)).monospacedDigit().lineLimit(1)
             HStack(spacing: 4) {
-                if warning { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Design.gold) }
-                Text(detail).foregroundStyle(.secondary).monospacedDigit().lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                if warning { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Design.warning) }
+                Text(detail).foregroundStyle(Design.soft).monospacedDigit().lineLimit(2).fixedSize(horizontal: false, vertical: true)
             }
             .font(.system(size: 12))
             content.padding(.top, 8)
@@ -169,7 +169,7 @@ private struct LiveChart: View {
                 RuleMark(x: .value("Time", hit.date)).foregroundStyle(.secondary.opacity(0.5)).lineStyle(StrokeStyle(lineWidth: 1))
                     .annotation(position: .top, overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("\(Int(end.timeIntervalSince(hit.date).rounded())) s ago").foregroundStyle(.secondary)
+                            Text("\(Int(end.timeIntervalSince(hit.date).rounded())) s ago").foregroundStyle(Design.soft)
                             ForEach(series, id: \.name) { s in Text(series.count > 1 ? "\(s.name) \(format(s.value(hit)))" : format(s.value(hit))) }
                         }
                         .font(.system(size: 11)).monospacedDigit().padding(6)
@@ -185,7 +185,7 @@ private struct LiveChart: View {
         .chartYAxis {
             AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) { v in
                 AxisGridLine().foregroundStyle(Design.hairline)
-                AxisValueLabel { if let d = v.as(Double.self) { Text(format(d)).font(.system(size: 10)).foregroundStyle(.secondary) } }
+                AxisValueLabel { if let d = v.as(Double.self) { Text(format(d)).font(.system(size: 10)).foregroundStyle(Design.soft) } }
             }
         }
         // Hovering reads a value; `chartXSelection` alone would need a click.

@@ -14,7 +14,6 @@ enum Prefs {
         static let companionHidden = "dino.hidden"
         static let lockSeconds = "lockSeconds"
         static let dragonName = "dragonName"
-        static let dragonLook = "dragonLook"
         static let dragonEffect = "dragonEffect"
         static let dragonSize = "dragonSize"
         static let dragonLively = "dragonLively"
@@ -43,7 +42,6 @@ enum Prefs {
     /// Zero means off.
     static var breakReminderMinutes: Int { max(0, d.integer(forKey: Key.breakReminderMinutes)) }
     static var lockSeconds: Int { d.integer(forKey: Key.lockSeconds) }
-    static var dragonLook: DragonLook { d.string(forKey: Key.dragonLook).flatMap(DragonLook.init) ?? .ember }
     static var dragonEffect: DragonEffect { d.string(forKey: Key.dragonEffect).flatMap(DragonEffect.init) ?? .none }
     static var dragonSize: Double { min(2, max(0.5, d.double(forKey: Key.dragonSize))) }
     static var dragonLively: Bool { d.bool(forKey: Key.dragonLively) }

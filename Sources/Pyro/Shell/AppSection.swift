@@ -1,10 +1,12 @@
 import Foundation
 
 enum AppSection: String, CaseIterable, Identifiable {
-    case home, focus, monitor, dragon
-    case launcher, clipboard, actions, automations
-    case windows, textTools, snippets, rename, images, ports
-    case junk, storage, largeFiles, duplicates, uninstaller, startup, history
+    case home, focus, dragon
+    case launcher, clipboard, snippets
+    case actions, automations, windows
+    case rename, images, textTools
+    case junk, largeFiles, duplicates, uninstaller, history
+    case monitor, storage, startup, ports
 
     var id: String { rawValue }
 
@@ -13,7 +15,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .home: return ("Home", "house")
         case .focus: return ("Focus", "timer")
         case .monitor: return ("System monitor", "waveform.path.ecg")
-        case .dragon: return ("Dragon", "flame")
+        case .dragon: return ("Pyro", "flame")
         case .launcher: return ("Launcher", "magnifyingglass")
         case .clipboard: return ("Clipboard", "doc.on.clipboard")
         case .actions: return ("Quick actions", "bolt")
@@ -35,12 +37,61 @@ enum AppSection: String, CaseIterable, Identifiable {
     }
     var title: String { info.0 }
     var symbol: String { info.1 }
+    /// The name used beside related pages, where the group already gives the context.
+    var short: String {
+        switch self {
+        case .junk: return "Junk"
+        case .history: return "History"
+        case .monitor: return "Monitor"
+        case .storage: return "Storage"
+        case .startup: return "Startup"
+        case .ports: return "Ports"
+        case .rename: return "Rename"
+        default: return title
+        }
+    }
+    var hub: Hub { Hub.allCases.first { $0.sections.contains(self) }! }
+}
 
-    /// Sidebar order. The first group has no heading.
-    static let groups: [(String?, [AppSection])] = [
-        (nil, [.home, .focus, .monitor, .dragon]),
-        ("Everyday", [.launcher, .clipboard, .actions, .automations]),
-        ("Tools", [.windows, .snippets, .textTools, .rename, .images, .ports]),
-        ("Clean up", [.junk, .storage, .largeFiles, .duplicates, .uninstaller, .startup, .history]),
-    ]
+/// A place in the sidebar. Most hold a few related pages.
+enum Hub: String, CaseIterable, Identifiable {
+    case home, focus, dragons, launch, actions, files, clean, mac
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .home: return "Home"
+        case .focus: return "Focus"
+        case .dragons: return "Pyro"
+        case .launch: return "Find and paste"
+        case .actions: return "Shortcuts"
+        case .files: return "Files and text"
+        case .clean: return "Clean up"
+        case .mac: return "This Mac"
+        }
+    }
+    var symbol: String {
+        switch self {
+        case .home: return "house"
+        case .focus: return "timer"
+        case .dragons: return "flame"
+        case .launch: return "magnifyingglass"
+        case .actions: return "bolt"
+        case .files: return "doc.text"
+        case .clean: return "sparkles"
+        case .mac: return "laptopcomputer"
+        }
+    }
+    var sections: [AppSection] {
+        switch self {
+        case .home: return [.home]
+        case .focus: return [.focus]
+        case .dragons: return [.dragon]
+        case .launch: return [.launcher, .clipboard, .snippets]
+        case .actions: return [.actions, .automations, .windows]
+        case .files: return [.rename, .images, .textTools]
+        case .clean: return [.junk, .largeFiles, .duplicates, .uninstaller, .history]
+        case .mac: return [.monitor, .storage, .startup, .ports]
+        }
+    }
 }

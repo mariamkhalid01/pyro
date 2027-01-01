@@ -21,21 +21,21 @@ struct CleanupHistoryView: View {
                             HStack {
                                 Text(Finder.pretty(item.original)).lineLimit(1).truncationMode(.middle).textSelection(.enabled)
                                 Spacer()
-                                Text(item.bytes.bytes).foregroundStyle(.secondary).monospacedDigit()
+                                Text(item.bytes.bytes).foregroundStyle(Design.soft).monospacedDigit()
                             }
                             .font(.system(size: 12))
                         }
-                        if record.items.count > 200 { Text("and \(record.items.count - 200) more").font(.system(size: 12)).foregroundStyle(.secondary) }
+                        if record.items.count > 200 { Text("and \(record.items.count - 200) more").font(.system(size: 12)).foregroundStyle(Design.soft) }
                     } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(record.source).font(.system(size: 13, weight: .medium))
                                 Text("\(record.date.formatted(date: .abbreviated, time: .shortened)) · \(record.items.count) item\(record.items.count == 1 ? "" : "s") · \(record.bytes.bytes)")
-                                    .font(.system(size: 11)).foregroundStyle(.secondary)
+                                    .font(.system(size: 11)).foregroundStyle(Design.soft)
                             }
                             Spacer()
                             if record.permanent {
-                                Text("Deleted permanently").font(.system(size: 11)).foregroundStyle(.secondary)
+                                Text("Deleted permanently").font(.system(size: 11)).foregroundStyle(Design.soft)
                             } else {
                                 Button("Put back") { restore(record) }.controlSize(.small)
                             }

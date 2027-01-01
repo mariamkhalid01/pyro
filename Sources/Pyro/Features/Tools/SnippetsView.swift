@@ -49,11 +49,11 @@ struct SnippetsView: View {
         let exists: Bool
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
-                TextField("Name", text: $snippet.title).textFieldStyle(.roundedBorder)
+                TextField("Name", text: $snippet.title).field()
                 TextEditor(text: $snippet.text).font(.system(size: 13)).scrollContentBackground(.hidden).padding(8)
                     .background(Design.fill, in: RoundedRectangle(cornerRadius: 8)).accessibilityLabel("Snippet text")
                 HStack {
-                    Text("Insert").foregroundStyle(.secondary)
+                    Text("Insert").foregroundStyle(Design.soft)
                     ForEach(["{date}", "{time}", "{clipboard}"], id: \.self) { t in Button(t) { snippet.text += t } }
                 }
                 .font(.system(size: 12)).controlSize(.small)
@@ -65,7 +65,7 @@ struct SnippetsView: View {
                         .disabled(snippet.title.trimmingCharacters(in: .whitespaces).isEmpty || snippet.text.isEmpty)
                 }
             }
-            .padding(20).frame(width: 460, height: 340).tint(Design.ember)
+            .padding(20).frame(width: 460, height: 340).pyroStyle()
         }
     }
 }

@@ -8,7 +8,7 @@ struct ActionsView: View {
             Button("Open command bar") { model.palette.show(.everything) }
         } content: {
             RowGroup(title: "Keep awake") {
-                Row(symbol: "cup.and.heat.waves", tint: model.keepAwake.active ? Design.ember : .secondary, title: "Keep the Mac awake", detail: model.keepAwake.status, last: true) {
+                Row(symbol: "cup.and.heat.waves", tint: model.keepAwake.active ? Design.accent : Design.soft, title: "Keep the Mac awake", detail: model.keepAwake.status, last: true) {
                     if model.keepAwake.active { Button("Turn off") { model.keepAwake.stop() } } else {
                         Menu("Turn on") {
                             ForEach([30, 60, 120, 300], id: \.self) { m in Button("For \(TimeInterval(m * 60).hoursMinutes)") { model.keepAwake.start(minutes: m) } }

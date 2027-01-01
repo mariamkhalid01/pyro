@@ -10,6 +10,7 @@ for day in range(13, -1, -1):
         end = now - day * 86400 - n * 2400 - 300
         out.append(dict(id=str(uuid.uuid4()).upper(), phase="focus", label=random.choice(["Thesis chapter 2", "Reading", "", "Inbox"]), startedAt=end - 1500, endedAt=end, activeSeconds=1500, completed=True))
 json.dump([dict(id=str(uuid.uuid4()).upper(), title=t, text=x) for t, x in [("Email sign-off", "Kind regards,\nAlex"), ("Meeting notes", "Notes, {date}\n\nDecisions:\nNext steps:")]], open(sys.argv[1] + "/snippets.json", "w"))
+json.dump(dict(carried=0, worn=["scarf", "glasses", "wizardHat"], seen=["scarf", "sprout", "glasses", "bowTie", "wizardHat", "sunglasses"], treasure=[]), open(sys.argv[1] + "/dragons.json", "w"))
 json.dump(sorted(out, key=lambda r: r["endedAt"]), open(sys.argv[1] + "/focus-history.json", "w"))
 P
 # A few pictures for the rename and image pages.

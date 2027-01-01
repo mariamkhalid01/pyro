@@ -114,7 +114,7 @@ struct PaletteView: View {
         let results = p.results
         VStack(spacing: 0) {
             HStack(spacing: 12) {
-                Image(systemName: p.mode == .clipboard ? "doc.on.clipboard" : "flame.fill").font(.system(size: 18)).foregroundStyle(Design.ember)
+                Image(systemName: p.mode == .clipboard ? "doc.on.clipboard" : "flame.fill").font(.system(size: 18)).foregroundStyle(Design.accent)
                 TextField(p.mode == .clipboard ? "Search what you copied" : "Type a command, a sum, or “gs” and a topic", text: $p.query)
                     .textFieldStyle(.plain).font(.system(size: 20)).focused($focused)
                     .onSubmit { p.runSelected(results) }
@@ -125,7 +125,7 @@ struct PaletteView: View {
             .padding(.horizontal, 20).frame(height: 60)
             Rectangle().fill(Design.hairline).frame(height: 1)
             if results.isEmpty {
-                Text(empty).font(.system(size: 13)).foregroundStyle(.secondary).multilineTextAlignment(.center).padding(30).frame(maxWidth: .infinity, maxHeight: .infinity)
+                VStack(spacing: 12) { DragonImage(name: "sleeping").frame(height: 90).accessibilityHidden(true); Text(empty).font(.system(size: 13)).foregroundStyle(Design.soft).multilineTextAlignment(.center) }.padding(30).frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ScrollViewReader { proxy in
                     ScrollView {
@@ -145,10 +145,10 @@ struct PaletteView: View {
             }
         }
         .frame(width: 640, height: 420)
-        .background(VisualEffect(material: .popover))
+        .background(Design.deep)
         .clipShape(RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(.white.opacity(0.12)))
-        .tint(Design.ember)
+        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Design.text.opacity(0.14)))
+        .pyroStyle()
         .onAppear { focused = true }
         .onChange(of: p.shownCount) { focused = true }
     }
@@ -160,23 +160,13 @@ struct PaletteView: View {
 
     private func row(_ r: Palette.Result, on: Bool) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: r.symbol).accessibilityHidden(true).font(.system(size: 14)).frame(width: 22).foregroundStyle(on ? Design.ember : .secondary)
+            Image(systemName: r.symbol).accessibilityHidden(true).font(.system(size: 14)).frame(width: 22).foregroundStyle(on ? Design.accent : Design.soft)
             Text(r.title).font(.system(size: 14)).lineLimit(1)
             Spacer(minLength: 12)
-            Text(on ? "\(r.hint) ↩" : r.detail).font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(1)
+            Text(on ? "\(r.hint) ↩" : r.detail).font(.system(size: 12)).foregroundStyle(Design.soft).lineLimit(1)
         }
         .padding(.horizontal, 12).frame(height: 36)
-        .background(on ? Color.primary.opacity(0.1) : .clear, in: RoundedRectangle(cornerRadius: 8))
+        .background(on ? Design.lift : .clear, in: RoundedRectangle(cornerRadius: 8))
         .contentShape(Rectangle())
     }
-}
-
-struct VisualEffect: NSViewRepresentable {
-    let material: NSVisualEffectView.Material
-    func makeNSView(context: Context) -> NSVisualEffectView {
-        let v = NSVisualEffectView()
-        v.material = material; v.blendingMode = .behindWindow; v.state = .active
-        return v
-    }
-    func updateNSView(_ v: NSVisualEffectView, context: Context) { v.material = material }
 }

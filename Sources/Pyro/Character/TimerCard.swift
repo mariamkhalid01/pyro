@@ -32,7 +32,7 @@ final class TimerCard: NSView {
     }
     var onPause: (() -> Void)?
     var onCancel: (() -> Void)?
-    private let heading = NSTextField(labelWithString: "FOCUS SESSION")
+    private let heading = NSTextField(labelWithString: "Focus session")
     private let countdown = NSTextField(labelWithString: "25:00")
     private let track = NSView()
     private let fill = NSView()
@@ -41,27 +41,32 @@ final class TimerCard: NSView {
     override init(frame: NSRect) {
         super.init(frame: frame)
         wantsLayer = true
-        layer?.backgroundColor = PyroTheme.surface.cgColor
         layer?.cornerRadius = 15
         layer?.borderWidth = 1
-        layer?.borderColor = PyroTheme.border.cgColor
         heading.font = .systemFont(ofSize: 12, weight: .medium)
-        heading.textColor = PyroTheme.gold
         heading.alignment = .center
         heading.frame = NSRect(x: 10, y: 108, width: 224, height: 18)
         countdown.font = .monospacedDigitSystemFont(ofSize: 32, weight: .semibold)
-        countdown.textColor = PyroTheme.cream
         countdown.alignment = .center
         countdown.frame = NSRect(x: 10, y: 60, width: 224, height: 42)
         track.frame = NSRect(x: 14, y: 49, width: 216, height: 5)
         track.wantsLayer = true; track.layer?.cornerRadius = 2.5
-        track.layer?.backgroundColor = PyroTheme.track.cgColor
         fill.frame = track.bounds; fill.wantsLayer = true; fill.layer?.cornerRadius = 2.5
-        fill.layer?.backgroundColor = PyroTheme.ember.cgColor
         track.addSubview(fill)
         configure(pause, title: "Pause", symbol: "pause.circle", action: #selector(pausePressed), x: 12)
-        configure(cancel, title: "Cancel", symbol: "stop", action: #selector(cancelPressed), x: 124)
+        configure(cancel, title: "End", symbol: "stop.circle", action: #selector(cancelPressed), x: 124)
         [heading, countdown, track, pause, cancel].forEach { addSubview($0) }
+        applyColours()
+    }
+    /// Layers need their colours set by hand.
+    func applyColours() {
+        layer?.backgroundColor = PyroTheme.surface.cgColor
+        layer?.borderColor = PyroTheme.border.cgColor
+        heading.textColor = PyroTheme.flame
+        countdown.textColor = PyroTheme.cream
+        track.layer?.backgroundColor = PyroTheme.track.cgColor
+        fill.layer?.backgroundColor = PyroTheme.flame.cgColor
+        pause.contentTintColor = PyroTheme.cream; cancel.contentTintColor = PyroTheme.cream
     }
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
     private func configure(_ button: NSButton, title: String, symbol: String, action: Selector, x: CGFloat) {
@@ -69,11 +74,11 @@ final class TimerCard: NSView {
         button.isBordered = false; button.title = title
         button.font = .systemFont(ofSize: 13, weight: .medium)
         button.image = NSImage(systemSymbolName: symbol, accessibilityDescription: title)
-        button.imagePosition = .imageLeft; button.contentTintColor = PyroTheme.cream
+        button.imagePosition = .imageLeft
         button.target = self; button.action = action
     }
     func update(title: String, time: String, progress: Double, paused: Bool) {
-        heading.stringValue = paused ? "PAUSED" : title
+        heading.stringValue = paused ? "Paused" : title
         countdown.stringValue = time
         fill.frame.size.width = track.bounds.width * CGFloat(progress)
         let label = paused ? "Resume" : "Pause"

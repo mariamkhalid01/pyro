@@ -26,18 +26,23 @@ final class AppModel {
     let uninstaller = UninstallerModel()
     let startup = StartupModel()
     let lock = KeyboardLock()
+    let celebrations = Celebrations()
+    let dragons: DragonKeeper
     @ObservationIgnored let companion: CompanionController
     @ObservationIgnored private(set) lazy var breaks = BreakReminder(busy: { [unowned self] in focus.isActive || lock.active }) { [unowned self] in
         tell("You have been at it a while. Look away and stretch.")
     }
 
-    var section: AppSection = .home
+    var section: AppSection = .home { didSet { lastPage[section.hub] = section } }
+    /// Going back to a group returns to the page you left.
+    @ObservationIgnored private var lastPage: [Hub: AppSection] = [:]
     var companionVisible = !Prefs.companionHidden
 
     @ObservationIgnored var openWindow: (() -> Void)?
     @ObservationIgnored var openSettings: (() -> Void)?
 
     init() {
+        dragons = DragonKeeper(focus: focus)
         companion = CompanionController(focus: focus, lock: lock)
         palette.model = self
         automations.model = self
@@ -49,10 +54,12 @@ final class AppModel {
             }
         }
         lock.onChange = { [unowned self] in companion.lockChanged() }
-        companion.greetings = { [unowned self] in dragonMood.greetings }
-        cleanup.onCleaned = { [unowned self] in companion.celebrate("\($0.bytes) cleared away!") }
+        companion.greetings = { [unowned self] in dragonMood.greetings + PyroVoice.sayings }
+        celebrations.busy = { [unowned self] in (focus.isActive && !focus.isPaused) || lock.active }
+        cleanup.onCleaned = { [unowned self] in findTreasure(); companion.celebrate("\($0.bytes) cleared away!") }
         focus.onChange = { [unowned self] in companion.focusChanged() }
         focus.onFinish = { [unowned self] in finished($0) }
+        findTreasure()
     }
 
     /// A short message from the dragon, or a notification when it is hidden.
@@ -60,32 +67,42 @@ final class AppModel {
 
     func show(_ section: AppSection) { self.section = section; openWindow?() }
 
+    func open(_ hub: Hub) { section = lastPage[hub] ?? hub.sections[0] }
+
     // MARK: Focus
 
     func startFocus(_ phase: FocusPhase, minutes: Int? = nil, label: String = "") {
         focus.start(phase, minutes: minutes, label: label)
         companion.focusStarted()
-        if phase == .focus { automations.fire(.focusStarted) }
+        if phase == .focus { companion.say(PyroVoice.focusLine); automations.fire(.focusStarted) }
     }
 
     private func finished(_ record: FocusRecord) {
+        findTreasure()
         if Prefs.focusSound { NSSound(named: "Glass")?.play() }
         let wasFocus = record.phase == .focus
-        let unlocked = wasFocus ? dragonProgress.justUnlocked : nil
-        companion.celebrate(unlocked.map { "Focus complete! You unlocked \($0)." } ?? (wasFocus ? "Focus complete!" : "Break complete!"))
+        let progress = dragonProgress
+        let news = !wasFocus ? "Break complete!" : progress.earned.map { "I earned the \($0.title.lowercased())!" } ?? progress.earnedEffect.map { "You earned the \($0.title.lowercased()) effect!" } ?? PyroVoice.finishLine
+        companion.celebrate(news)
         Notifier.send(title: wasFocus ? "Focus complete" : "Break complete",
-                      body: wasFocus ? "Time for a break." : "Ready for another focus session?")
+                      body: wasFocus ? (progress.earned.map { "\(dragonName) earned the \($0.title.lowercased()). Open Pyro to put it on." } ?? "Time for a break.") : "Ready for another focus session?")
         if wasFocus { automations.fire(.focusFinished) }
         if wasFocus && Prefs.autoStartBreaks { startFocus(focus.nextBreak) }
     }
 
     // MARK: Companion
 
-    var dragonProgress: DragonProgress { DragonProgress(sessions: focus.stats.totalCompleted) }
+    var dragonProgress: DragonProgress { dragons.progress }
+    var dragonName: String { let n = UserDefaults.standard.string(forKey: Prefs.Key.dragonName) ?? ""; return n.isEmpty ? "Your dragon" : n }
+    var treasures: Set<Treasure> { dragons.record.treasure }
+    private func findTreasure() { dragons.keep(Treasure.earned(focus.records, cleaned: !cleanup.history.isEmpty)) }
     var dragonMood: DragonMood {
         .now(finishedToday: focus.completedToday, streak: focus.stats.streak(at: focus.now), hour: Calendar.current.component(.hour, from: Date()))
     }
     func applyDragon() { companion.applyPreferences() }
+
+    func wear(_ item: Accessory) { dragons.putOn(item); applyDragon() }
+    func takeOff(_ item: Accessory) { dragons.takeOff(item); applyDragon() }
 
     func toggleCompanion() { companion.toggle(); companionVisible = companion.shouldShow }
     func summon() { companion.summon(); companionVisible = companion.shouldShow }

@@ -6,8 +6,8 @@
 <key>CFBundleName</key><string>Pyro</string>
 <key>CFBundleDisplayName</key><string>Pyro</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.0</string>
-<key>CFBundleVersion</key><string>100</string>
+<key>CFBundleShortVersionString</key><string>2.0.0</string>
+<key>CFBundleVersion</key><string>200</string>
 <key>CFBundleIconFile</key><string>Pyro</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>LSUIElement</key><true/>

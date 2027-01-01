@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pyro: a dragon that keeps your Mac's tools together</title>
+<meta name="description" content="Pyro is a free Mac app with a focus timer, a careful cleaner, window snapping and fifteen more tools in one place, kept by a dragon who lives on your desktop.">
+<meta name="theme-color" content="#0f2c35">
+<meta property="og:title" content="Pyro">
+<meta property="og:description" content="Your Mac's best tools are all over the place. I sent a dragon to fetch them.">
+<meta property="og:type" content="website">
+<link rel="icon" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<link rel="preload" as="image" href="img/flyUp.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@400..700&family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+<script>matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.add("moving")</script>
+<link rel="stylesheet" href="style.css">
+<script src="main.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <a class="name" href="#top">Pyro</a>
+  <nav aria-label="Main">
+    <a href="#wardrobe">Wardrobe</a>
+    <a href="#tools">Tools</a>
+    <a href="#safety">Safety</a>
+    <a href="#faq">Questions</a>
+    <a class="go" href="#get" data-install>Install</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="pitch">
+      <h1>Your Mac’s best tools are all over the place. I sent a dragon to fetch them.</h1>
+      <p>Pyro is a free Mac app that puts a focus timer, a careful cleaner, window snapping and fifteen more tools in one hoard. The dragon comes with it.</p>
+      <a class="button" href="#get" data-install>Install Pyro</a>
+      <p class="fine">Free, for macOS 14 or later<span data-version></span></p>
+    </div>
+    <div class="hoard" aria-hidden="true">
+      <div class="coins" id="coins"></div>
+      <span class="pyro fly" data-pose="flyUp"><img src="img/flyUp.webp" alt="" width="830" height="996"></span>
+      <span class="pyro sit" data-pose="idle"><img src="img/idle.webp" alt="" width="640" height="530"></span>
+      <p class="caption" id="caption"></p>
+    </div>
+  </section>
+
+  <section class="wardrobe" id="wardrobe">
+    <div class="fitting">
+      <div>
+        <h2>Finish your work, dress the dragon</h2>
+        <p>Every few focus sessions Pyro earns something new to wear, and he keeps it. Miss a day and nothing happens: dragons are patient. Here the whole wardrobe is open, so try something on him.</p>
+        <p class="says" id="says" aria-live="polite"></p>
+      </div>
+      <span class="pyro" id="model" data-pose="idle"><img src="img/idle.webp" alt="Pyro, a small red dragon, waiting to be dressed" width="640" height="530" loading="lazy"></span>
+    </div>
+    <div class="shelf" id="shelf" role="group" aria-label="Things for Pyro to wear"></div>
+    <img class="app" src="img/app-home.webp" alt="Pyro's Home page, with the dragon in a wizard hat, glasses and a scarf, today's focus, this Mac's storage and what he earns next" width="1600" height="1067" loading="lazy">
+  </section>
+
+  <section class="story" id="story">
+    <span class="pyro" data-pose="reading"><img src="img/reading.webp" alt="The dragon lying down with a book" width="640" height="387" loading="lazy"></span>
+    <div>
+      <h2>Why a dragon</h2>
+      <p>I spend a lot of my life on my laptop. Most of what I need is already out there somewhere: one thing is buried in System Settings, another hides behind a shortcut I never remember, and the rest are ten small apps with ten small icons.</p>
+      <p>I also love dragons, a lot. So if I was going to gather everything into one place, I figured I might as well make it cool while I was at it.</p>
+      <p>Now the tools live together, and something with wings looks after them.</p>
+    </div>
+  </section>
+
+  <section class="tools" id="tools">
+    <div class="lead">
+      <h2>Ask, and it’s fetched</h2>
+      <p>In Pyro you press <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>Space</kbd> in any app and say what you need. Try it here: type “window”, a sum like “18*24”, or “gs sleep” to search Google Scholar.</p>
+    </div>
+    <div class="palette">
+      <input id="ask" type="text" placeholder="What do you need?" aria-label="Try the command bar" role="combobox" aria-expanded="true" aria-controls="answers" aria-autocomplete="list" autocomplete="off" spellcheck="false">
+      <ul id="answers" role="listbox" aria-label="Tools"></ul>
+      <p id="about" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="show">
+    <div>
+      <h2>It settles down when you do</h2>
+      <p>Start a session and the dragon picks up a book. The timer stays beside it on your desktop, waits for you if you quit halfway, and keeps a history of what you worked on.</p>
+      <p>When the time is up it gets very excited. It can also nudge you to look away from the screen now and then.</p>
+    </div>
+    <img src="img/app-focus.webp" alt="Pyro's Focus page during a session called Thesis chapter 2, with the dragon reading inside the timer ring" width="1600" height="1067" loading="lazy">
+  </section>
+
+  <section class="clean">
+    <div>
+      <h2>It breathes fire, but it asks first</h2>
+      <p>Pyro finds caches, old logs, duplicates and apps you forgot about. Then it shows you the list and waits. Nothing goes until you say so.</p>
+      <p>What you clear goes to the Trash, and you can put it back from Cleanup history while it’s still there. System folders are off limits. There’s no “free up RAM” button either, because those don’t make a Mac faster.</p>
+    </div>
+    <span class="pyro" data-pose="fire"><img id="fire" src="img/fire.webp" alt="The dragon in flight, breathing fire" width="1000" height="600" loading="lazy"></span>
+  </section>
+
+  <section class="shots" aria-label="Screenshots">
+    <figure>
+      <img src="img/app-junk.webp" alt="Pyro's Junk page listing app caches, browser caches, old logs, developer files and old installers, each with its size and an explanation" width="1600" height="1067" loading="lazy">
+      <figcaption>Each kind of junk says what it is and what happens if it goes. The riskier kinds start unticked.</figcaption>
+    </figure>
+    <figure>
+      <img src="img/app-windows.webp" alt="Pyro's Windows page listing positions such as left half and top right, each with its own shortcut" width="1600" height="1067" loading="lazy">
+      <figcaption>Window positions, each with a shortcut you choose.</figcaption>
+    </figure>
+  </section>
+
+  <section class="birthday">
+    <div>
+      <h2>It remembers your birthday</h2>
+      <p>Tell Pyro the date, and once a year the dragon puts on fireworks over your desktop. It waits until you’re there and not in the middle of a session, and it never takes the keyboard from what you’re doing. The date stays on your Mac.</p>
+      <button class="button" type="button" id="fuse">Light the fuse</button>
+    </div>
+  </section>
+
+  <section class="safety" id="safety">
+    <h2>What it can and can’t touch</h2>
+    <dl>
+      <div><dt>Your data stays home</dt><dd>No account, no analytics, no tracking. Your history, snippets and settings are files on your Mac, and you can open the folder from Settings.</dd></div>
+      <div><dt>It can’t delete macOS</dt><dd>Every removal passes one check that refuses system folders, your home folder itself and your main folders, wherever the request came from.</dd></div>
+      <div><dt>It asks for access when it needs it</dt><dd>Accessibility for moving windows, pasting and locking the keyboard, Screen Recording for screenshots and copying text off the screen, Full Disk Access if you want a deeper scan. Everything else works without them.</dd></div>
+      <div><dt>It writes things down</dt><dd>Everything Pyro removes is listed in Cleanup history, with a way to put it back while it’s still in the Trash.</dd></div>
+    </dl>
+  </section>
+
+  <section class="get" id="get">
+    <div>
+      <h2>Bring him home</h2>
+      <p>Pyro is free for anything noncommercial. It runs on Apple silicon and Intel Macs with macOS 14 or later.</p>
+      <a class="button" href="#after" data-install>Install Pyro</a>
+      <p class="fine" id="release">The button downloads the newest version.</p>
+    </div>
+    <span class="pyro" data-pose="flyDown"><img src="img/flyDown.webp" alt="Pyro flying in" width="900" height="488" loading="lazy"></span>
+  </section>
+
+  <section class="faq" id="faq">
+    <h2>Questions</h2>
+    <div>
+      <details id="after" open><summary>What should I expect after installing?</summary>
+        <ol class="steps">
+          <li><b>A disk image in your Downloads.</b> Open it and drag Pyro onto Applications.</li>
+          <li><b>A warning, once.</b> The first time you open Pyro, macOS says it can’t check it for malicious software. Close the message, go to System Settings, Privacy &amp; Security, and press Open Anyway beside Pyro. On macOS 14 you can Control-click the app and choose Open instead.</li>
+          <li><b>A dragon.</b> It lands on your desktop, a flame appears in the menu bar, and a short welcome shows you around. You can skip the permissions and turn them on later.</li>
+        </ol></details>
+      <details><summary>Why does macOS warn me, and is it safe?</summary><p>Apple only vouches for apps whose makers pay for a developer account and send each version in for a malware scan. Pyro is a free project and hasn’t done that, so be as careful as you would with any app like it. It never goes online by itself, and it asks before it removes anything.</p></details>
+      <details><summary>How do I remove it?</summary><p>Quit Pyro from the flame in the menu bar and move it from Applications to the Trash. To remove its data too, delete the Pyro folder in Library, Application Support in your home folder.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span class="pyro" data-pose="sleeping"><img src="img/sleeping.webp" alt="The dragon asleep" width="640" height="483" loading="lazy"></span>
+  <p>Made by someone who loves dragons and should probably close the laptop now.</p>
+</footer>
+</body>
+</html>

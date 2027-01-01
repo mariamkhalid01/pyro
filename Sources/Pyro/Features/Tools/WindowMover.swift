@@ -84,12 +84,12 @@ struct WindowsView: View {
             if !model.permissions.accessibility {
                 RowGroup { PermissionRow(title: "Accessibility access", why: "macOS asks for this before one app may move another app's windows.", granted: false) { model.permissions.askForAccessibility() }.padding(14) }
             }
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 250), spacing: 12)], spacing: 12) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 290), spacing: 12)], spacing: 12) {
                 ForEach(WindowPlace.allCases) { p in tile(p.title, "window.\(p.rawValue)") { Picture(unit: p.unit ?? CGRect(x: 0.22, y: 0.2, width: 0.56, height: 0.6)) } }
-                tile("Put it back", "window.restore") { Image(systemName: "arrow.uturn.backward").foregroundStyle(.secondary) }
-                tile("Next display", "window.display") { Image(systemName: "rectangle.on.rectangle").foregroundStyle(.secondary) }
+                tile("Put it back", "window.restore") { Image(systemName: "arrow.uturn.backward").foregroundStyle(Design.soft) }
+                tile("Next display", "window.display") { Image(systemName: "rectangle.on.rectangle").foregroundStyle(Design.soft) }
             }
-            Text("Suggested shortcuts use Control and Option with the arrow keys, Return, C and Delete. Any you have already set are kept.").font(.system(size: 11)).foregroundStyle(.secondary)
+            Text("Suggested shortcuts use Control and Option with the arrow keys, Return, C and Delete. Any you have already set are kept.").font(.system(size: 11)).foregroundStyle(Design.soft)
         }
         .onAppear { model.permissions.refresh() }
     }
@@ -119,7 +119,7 @@ struct WindowsView: View {
         var body: some View {
             GeometryReader { g in
                 RoundedRectangle(cornerRadius: 4).strokeBorder(Color.secondary.opacity(0.6))
-                RoundedRectangle(cornerRadius: 2).fill(Design.ember)
+                RoundedRectangle(cornerRadius: 2).fill(Design.accent)
                     .frame(width: unit.width * (g.size.width - 6), height: unit.height * (g.size.height - 6))
                     .offset(x: 3 + unit.minX * (g.size.width - 6), y: 3 + unit.minY * (g.size.height - 6))
             }

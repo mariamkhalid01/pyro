@@ -20,10 +20,11 @@ final class Windows: NSObject, NSWindowDelegate {
             w.title = "Pyro"
             w.titleVisibility = .hidden
             w.titlebarAppearsTransparent = true
-            w.toolbarStyle = .unified
+            w.isMovableByWindowBackground = true
             w.isReleasedWhenClosed = false
             w.delegate = self
             w.setContentSize(NSSize(width: 1080, height: 720))
+            w.minSize = NSSize(width: 832, height: 560)
             w.center()
             w.setFrameAutosaveName("PyroMain")
             main = w
@@ -34,7 +35,9 @@ final class Windows: NSObject, NSWindowDelegate {
     func showSettings() {
         if settings == nil {
             let w = NSWindow(contentViewController: NSHostingController(rootView: SettingsView().environment(model)))
-            w.styleMask = [.titled, .closable]
+            w.styleMask = [.titled, .closable, .fullSizeContentView]
+            w.titlebarAppearsTransparent = true
+            w.isMovableByWindowBackground = true
             w.title = "Pyro Settings"
             w.isReleasedWhenClosed = false
             w.delegate = self
