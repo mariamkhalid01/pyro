@@ -10,6 +10,8 @@ enum Prefs {
         static let autoStartBreaks = "autoStartBreaks"
         static let focusSound = "focusSound"
         static let companionHidden = "dino.hidden"
+        static let appearance = "appearance"
+        static let onboarded = "onboarded"
     }
 
     private static var d: UserDefaults { .standard }

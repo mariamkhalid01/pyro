@@ -2,6 +2,14 @@ import AppKit
 import QuartzCore
 
 enum DragonArt {
+    private static var cache: [String: NSImage] = [:]
+    /// Keeps the decoded picture, for views that redraw often. Main thread only.
+    static func cached(_ name: String) -> NSImage? {
+        if let hit = cache[name] { return hit }
+        let image = load(name)
+        cache[name] = image
+        return image
+    }
     static func load(_ name: String) -> NSImage? {
         let bundled = Bundle.main.resourceURL?.appendingPathComponent("Art/\(name).png")
         if let bundled = bundled, FileManager.default.fileExists(atPath: bundled.path) { return NSImage(contentsOf: bundled) }
