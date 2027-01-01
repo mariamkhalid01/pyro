@@ -48,7 +48,7 @@ struct OnboardingView: View {
             Text("How Pyro behaves").font(Design.title(27))
             point("trash", "Nothing is removed without you", "You see every file first and confirm. Cleaned files go to the Trash, so you can put them back.")
             point("lock", "Your data stays here", "No account, no analytics. Everything is saved on this Mac.")
-            point("flame", "Dragons for finished work", "Ember is yours now. Five more eggs hatch as you finish focus sessions, and nothing is lost for missing a day.")
+            point("flame", "Dragons for finished work", "Pyro is yours now. Five more eggs hatch as you finish focus sessions, and nothing is lost for missing a day.")
         }
         .padding(.horizontal, 48)
     }

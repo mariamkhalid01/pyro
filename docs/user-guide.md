@@ -115,11 +115,11 @@ Change lengths, the sound, automatic breaks and break reminders in **Settings, F
 
 ![The collection](images/dragon.webp)
 
-Ember is with you from the start. Five more eggs are waiting, and each hatches after a number of finished focus sessions.
+Pyro is with you from the start. Five more eggs are waiting, and each hatches after a number of finished focus sessions.
 
 | Dragon | Finished sessions | Who they are |
 |---|---|---|
-| Ember | From the start | The eager one |
+| Pyro | From the start | The eager one |
 | Moss | 3 | The gentle one |
 | Frost | 10 | The precise one |
 | Amethyst | 25 | The dreamer |
@@ -129,7 +129,7 @@ Ember is with you from the start. Five more eggs are waiting, and each hatches a
 Eggs crack a little more as their day gets closer. When one is ready, open **Dragons** and press **Hatch the egg**.
 
 - **Put a dragon on duty** to make it your desktop dragon. Pyro takes on its colours. To keep the original colours, turn off **Dress the app to match**.
-- **Each dragon moves and talks in its own way.** Ember hops, Frost shivers, Amethyst floats, and Shadow fades in and out.
+- **Each dragon moves and talks in its own way.** Pyro hops, Frost shivers, Amethyst floats, and Shadow fades in and out.
 - **Effects** such as embers, snow and stars arrive after 5, 15 and 35 sessions.
 - **Treasure** is a set of eight small keepsakes, for things like your first session or focusing for an hour.
 

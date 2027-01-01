@@ -21,7 +21,7 @@ macOS will warn you the first time, because Pyro is not signed with an Apple Dev
 
 **Focus.** Timed sessions with labels, breaks, history and streaks. Optional reminders to step away.
 
-**Dragons.** Ember lives on your desktop, reads while you work and naps when it is quiet. Finish focus sessions to hatch five more, each with its own colours, landscape and manners. The app dresses to match. Missing a day costs you nothing.
+**Dragons.** Pyro lives on your desktop, reads while you work and naps when it is quiet. Finish focus sessions to hatch five more, each with its own colours, landscape and manners. The app dresses to match. Missing a day costs you nothing.
 
 **Birthdays.** Tell Pyro the day and your dragon puts on fireworks, once, without getting in your way.
 

@@ -13,6 +13,12 @@ import Testing
         #expect(DragonProgress(sessions: 15).earnedEffect == .snow)
     }
 
+    @Test func firstDragonIsPyroButKeepsItsSavedName() throws {
+        #expect(DragonLook.ember.title == "Pyro")
+        #expect(DragonLook(rawValue: "ember") == .ember)
+        #expect(DragonLook.allCases.map(\.title) == ["Pyro", "Moss", "Frost", "Amethyst", "Gold", "Shadow"])
+    }
+
     @Test func eggsGrowTowardsHatching() {
         let p = DragonProgress(sessions: 5)
         #expect(p.nextDragon == .frost && p.remaining(.frost) == 5)

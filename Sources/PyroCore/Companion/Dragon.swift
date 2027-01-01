@@ -5,7 +5,8 @@ public enum DragonLook: String, CaseIterable, Identifiable, Codable, Sendable {
     case ember, moss, frost, amethyst, gold, shadow
     public var id: String { rawValue }
 
-    public var title: String { rawValue.capitalized }
+    /// The first dragon is Pyro. It is still saved as "ember", so records made before the name changed keep working.
+    public var title: String { self == .ember ? "Pyro" : rawValue.capitalized }
 
     /// Finished focus sessions needed.
     public var sessions: Int {

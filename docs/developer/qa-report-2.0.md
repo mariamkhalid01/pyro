@@ -8,7 +8,7 @@ What was tested before 2.0, what happened, and what nobody has tested yet.
 
 ## Automatic tests
 
-`PYRO_REAL_TRASH=1 swift test`: **84 of 84 passed.** They cover the cleaner's safety rules, scanning, duplicates, the timer, dragons, eggs, treasure, birthdays, schedules, renaming, images and text tools. One of them moves a dummy file to the real Trash and puts it back.
+`PYRO_REAL_TRASH=1 swift test`: **85 of 85 passed.** They cover the cleaner's safety rules, scanning, duplicates, the timer, dragons, eggs, treasure, birthdays, schedules, renaming, images and text tools. One of them moves a dummy file to the real Trash and puts it back.
 
 There are no automatic interface tests.
 

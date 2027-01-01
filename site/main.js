@@ -203,7 +203,7 @@ const moving = document.documentElement.classList.contains("moving");
 // The dragons. Eggs hatch when you pick them, and the page puts on that dragon's colours.
 {
   const looks = [
-    ["ember", "Ember", "Yours from the start", "Hello! Hello! Hello!", "First out of the shell and first to every job. Hops when excited, which is always."],
+    ["ember", "Pyro", "Yours from the start", "Hello! Hello! Hello!", "First out of the shell and first to every job. Hops when excited, which is always."],
     ["moss", "Moss", "3 sessions", "Oh. Hello there.", "Naps in sunny spots, grows a leaf for every kindness, and has never once hurried."],
     ["frost", "Frost", "10 sessions", "You are right on schedule.", "Keeps a tidy cave and a tidier schedule. Shivers with joy at an empty inbox."],
     ["amethyst", "Amethyst", "25 sessions", "I dreamt about you.", "Floats a little when nobody is looking. Collects crystals and half-finished ideas."],
