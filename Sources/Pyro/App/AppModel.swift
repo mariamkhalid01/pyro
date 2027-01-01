@@ -40,6 +40,8 @@ final class AppModel {
             }
         }
         lock.onChange = { [unowned self] in companion.lockChanged() }
+        companion.greetings = { [unowned self] in dragonMood.greetings }
+        cleanup.onCleaned = { [unowned self] in companion.celebrate("\($0.bytes) cleared away!") }
         focus.onChange = { [unowned self] in companion.focusChanged() }
         focus.onFinish = { [unowned self] in finished($0) }
     }
@@ -56,13 +58,20 @@ final class AppModel {
     private func finished(_ record: FocusRecord) {
         if Prefs.focusSound { NSSound(named: "Glass")?.play() }
         let wasFocus = record.phase == .focus
-        companion.celebrate(wasFocus ? "Focus complete!" : "Break complete!")
+        let unlocked = wasFocus ? dragonProgress.justUnlocked : nil
+        companion.celebrate(unlocked.map { "Focus complete! You unlocked \($0)." } ?? (wasFocus ? "Focus complete!" : "Break complete!"))
         Notifier.send(title: wasFocus ? "Focus complete" : "Break complete",
                       body: wasFocus ? "Time for a break." : "Ready for another focus session?")
         if wasFocus && Prefs.autoStartBreaks { startFocus(focus.nextBreak) }
     }
 
     // MARK: Companion
+
+    var dragonProgress: DragonProgress { DragonProgress(sessions: focus.stats.totalCompleted) }
+    var dragonMood: DragonMood {
+        .now(finishedToday: focus.completedToday, streak: focus.stats.streak(at: focus.now), hour: Calendar.current.component(.hour, from: Date()))
+    }
+    func applyDragon() { companion.applyPreferences() }
 
     func toggleCompanion() { companion.toggle(); companionVisible = companion.shouldShow }
     func summon() { companion.summon(); companionVisible = companion.shouldShow }

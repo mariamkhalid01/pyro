@@ -1,3 +1,4 @@
+import PyroCore
 import SwiftUI
 
 /// Pyro's look: native controls and system greys, with ember kept for the one thing that matters on a screen.
@@ -189,8 +190,9 @@ struct ScanningState: View {
 
 struct DragonImage: View {
     let name: String
+    @AppStorage(Prefs.Key.dragonLook) private var look = DragonLook.ember
     var body: some View {
-        if let image = DragonArt.cached(name) {
+        if let image = DragonArt.image(name, look: look) {
             Image(nsImage: image).resizable().interpolation(.high).scaledToFit()
         }
     }

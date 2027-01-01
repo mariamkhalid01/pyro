@@ -1,7 +1,7 @@
 import Foundation
 
 enum AppSection: String, CaseIterable, Identifiable {
-    case home, focus, monitor
+    case home, focus, monitor, dragon
     case launcher, clipboard, actions
     case junk, storage, largeFiles, duplicates, uninstaller, startup, history
 
@@ -12,6 +12,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .home: return ("Home", "house")
         case .focus: return ("Focus", "timer")
         case .monitor: return ("System monitor", "waveform.path.ecg")
+        case .dragon: return ("Dragon", "flame")
         case .launcher: return ("Launcher", "magnifyingglass")
         case .clipboard: return ("Clipboard", "doc.on.clipboard")
         case .actions: return ("Quick actions", "bolt")
@@ -29,7 +30,7 @@ enum AppSection: String, CaseIterable, Identifiable {
 
     /// Sidebar order. The first group has no heading.
     static let groups: [(String?, [AppSection])] = [
-        (nil, [.home, .focus, .monitor]),
+        (nil, [.home, .focus, .monitor, .dragon]),
         ("Everyday", [.launcher, .clipboard, .actions]),
         ("Clean up", [.junk, .storage, .largeFiles, .duplicates, .uninstaller, .startup, .history]),
     ]

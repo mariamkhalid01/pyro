@@ -7,6 +7,8 @@ import PyroCore
 final class CompanionController {
     private let focus: FocusController
     private let lock: KeyboardLock
+    /// Lines the dragon may say when greeted.
+    var greetings: () -> [String] = { ["Rawr! Hello there."] }
     /// Supplies the right-click menu.
     var makeMenu: (() -> NSMenu)?
 
@@ -22,7 +24,7 @@ final class CompanionController {
     private var sleeping = false
     private(set) var shouldShow = !Prefs.companionHidden
 
-    private static let compact = NSSize(width: 128, height: 110)
+    private static var compact: NSSize { NSSize(width: 128 * Prefs.dragonSize, height: 110 * Prefs.dragonSize) }
     private static let withTimer = NSSize(width: 244, height: 210)
 
     init(focus: FocusController, lock: KeyboardLock) {
@@ -40,6 +42,7 @@ final class CompanionController {
         root.addSubview(timerCard); root.addSubview(avatar); root.addSubview(interaction)
         panel.contentView = root
         wire()
+        applyPreferences()
         panel.setFrameOrigin(PositionStore.clamp(PositionStore.restore() ?? PositionStore.defaultOrigin(size: size), size: size))
     }
 
@@ -174,8 +177,21 @@ final class CompanionController {
 
     func celebrate(_ message: String) {
         guard !avatar.isNapping else { return }
-        avatar.react(.happy)
+        avatar.react(.celebrating)
         say(message)
+    }
+
+    /// Applies the chosen look, size and behaviour.
+    func applyPreferences() {
+        avatar.look = Prefs.dragonLook
+        avatar.effect = Prefs.dragonEffect
+        avatar.lively = Prefs.dragonLively
+        // Just above the desktop icons, or above ordinary windows.
+        panel.level = Prefs.dragonOnTop ? .floating : NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopIconWindow)) + 1)
+        guard !cardVisible, panel.frame.size != Self.compact else { return }
+        panel.setFrame(NSRect(origin: PositionStore.clamp(panel.frame.origin, size: Self.compact), size: Self.compact), display: false)
+        avatar.frame = NSRect(origin: .zero, size: Self.compact)
+        interaction.frame = avatar.frame
     }
 
     // MARK: Keyboard lock
@@ -201,7 +217,7 @@ final class CompanionController {
     func say(_ message: String? = nil) {
         guard onStage else { return }
         dismissBubble()
-        let text = message ?? ["Rawr! Hello there.", "Fire and focus!", "Ready when you are."].randomElement()!
+        let text = message ?? greetings().randomElement() ?? "Rawr!"
         let host = NSHostingView(rootView: SpeechBubble(text: text))
         let size = host.fittingSize
         let origin = NSPoint(x: panel.frame.midX - size.width / 2, y: panel.frame.maxY + 4)

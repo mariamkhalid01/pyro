@@ -63,6 +63,7 @@ struct SectionView: View {
         case .home: HomeView()
         case .focus: FocusView()
         case .monitor: MonitorView()
+        case .dragon: DragonView()
         case .launcher: LauncherView()
         case .clipboard: ClipboardView()
         case .actions: ActionsView()
