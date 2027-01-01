@@ -47,7 +47,7 @@ private struct GeneralSettings: View {
                     }
                 }
             } footer: {
-                Text("Everything Pyro saves stays on this Mac. There is no account, no analytics and no tracking.").foregroundStyle(.secondary)
+                Text("Everything Pyro saves stays on this Mac. There is no account, no analytics and no tracking.").foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .formStyle(.grouped)
@@ -98,7 +98,7 @@ private struct PermissionSettings: View {
                 PermissionRow(title: "Full Disk Access", why: "Lets scans see folders macOS protects, such as Safari's cache and the Trash.",
                               granted: model.permissions.fullDisk) { SystemSettings.fullDisk.open() }
             } footer: {
-                Text("Both are optional. Pyro works without them and tells you what it could not see.").foregroundStyle(.secondary)
+                Text("Both are optional. Pyro works without them and tells you what it could not see.").foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .formStyle(.grouped)

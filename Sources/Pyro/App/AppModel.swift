@@ -7,6 +7,8 @@ import PyroCore
 final class AppModel {
     let focus = FocusController()
     let permissions = Permissions()
+    let cleanup = Cleanup()
+    let junk = JunkModel()
     @ObservationIgnored let lock = KeyboardLock()
     @ObservationIgnored let companion: CompanionController
 

@@ -62,6 +62,8 @@ struct SectionView: View {
         switch section {
         case .home: HomeView()
         case .focus: FocusView()
+        case .junk: JunkView()
+        case .history: CleanupHistoryView()
         }
     }
 }

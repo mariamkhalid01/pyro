@@ -13,7 +13,7 @@ final class Windows: NSObject, NSWindowDelegate {
     func showMain() {
         if main == nil {
             let host = NSHostingController(rootView: RootView().environment(model))
-            host.sceneBridgingOptions = [.toolbars]
+            host.sceneBridgingOptions = []
             host.sizingOptions = [.minSize]
             let w = NSWindow(contentViewController: host)
             w.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]

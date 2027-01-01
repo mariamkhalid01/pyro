@@ -15,6 +15,10 @@ enum Snapshots {
             UserDefaults.standard.set(true, forKey: Prefs.Key.onboarded)
             windows.showMain()
             windows.mainWindow?.setContentSize(NSSize(width: 1080, height: 720))
+            if ProcessInfo.processInfo.environment["PYRO_SCAN"] != nil {
+                model.junk.start()
+                while model.junk.scan.isRunning { try? await Task.sleep(for: .milliseconds(100)) }
+            }
             for section in AppSection.allCases where only?.contains(section.rawValue) ?? true {
                 model.section = section
                 try? await Task.sleep(for: .milliseconds(700))
