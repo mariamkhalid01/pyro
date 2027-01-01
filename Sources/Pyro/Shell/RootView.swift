@@ -52,6 +52,8 @@ private struct SidebarStatus: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .background(.bar)
+            .overlay(alignment: .top) { Rectangle().fill(Design.hairline).frame(height: 1) }
         }
     }
 }

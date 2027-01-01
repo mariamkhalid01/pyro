@@ -1,46 +1,86 @@
-# Pyro 🔥
+# Pyro
 
-A lightweight illustrated dragon companion for macOS, combining productivity, personality and automation.
+A free utility app for Mac, with a small dragon who keeps you company. It cleans up safely, shows what your Mac is doing, helps you focus and puts everyday tools one shortcut away.
 
-## v0.12 — Stage 4: Keyboard cleaning
+No account, no analytics, no network requests of its own, and no third-party code.
 
-- Animated right-to-left summoning entrance and bottom-left landing.
-- Illustrated red dragon, reading and sleeping poses, and smooth state crossfades.
-- Draggable companion and Pomodoro card; focus/break sessions, pause, resume, cancel and local daily counter.
-- Ember, gold, cream and dark charcoal theme across custom cards and speech bubbles. System menus and permission dialogs keep their native macOS appearance.
-- Keyboard cleaning: an opt-in session event tap blocks ordinary keyboard events for up to 60 seconds. Mouse and trackpad remain available. No keystroke contents are stored.
-- No microphone, camera, network requests or third-party dependencies.
+![The dragon page](docs/images/dragon.png)
 
-## Run
+## What it does
 
-Requires macOS 13+ and Swift 5.9+ (Xcode command-line tools). Quit any older version of Pyro first.
+**Focus.** Timed sessions with labels, breaks, history and streaks. Optional reminders to step away.
+
+**Dragon.** Lives on the desktop, reads while you work, naps when it is quiet and celebrates with you. Finished sessions unlock new colours and effects. You can resize it, send it behind your windows or hide it.
+
+**Everyday**
+- Command bar (⌃⌥Space) for every action, your sites and apps, snippets and quick sums
+- Research launcher: type `gs sleep and memory` to search Google Scholar, or search several sources at once
+- Clipboard history, off until you turn it on, which skips anything marked private
+- Quick actions with your own shortcuts: screenshots, Finder, settings, keep awake, copy text from the screen, colour picker
+- Automations: several steps in a row, run by hand, by shortcut, on a schedule or when a focus session ends
+- Keyboard cleaning: blocks key presses while you wipe the keys
+
+**Tools.** Window placement, text snippets, JSON and encoding tools, batch rename with preview and undo, smaller image copies without location data, and a list of open ports.
+
+**Clean up.** Junk, storage map, large files, duplicates compared by content, app uninstaller, startup items, and a history you can restore from.
+
+**System monitor.** Processor, memory pressure, disk, network, battery and the apps using the most, all read from macOS.
+
+| | |
+|---|---|
+| ![Focus](docs/images/focus.png) | ![Windows](docs/images/windows.png) |
+
+[What paid apps offer, and what Pyro builds or leaves out](docs/FEATURES.md)
+
+## How cleaning stays safe
+
+- Nothing is removed until you choose it and confirm.
+- Files go to the Trash, not straight to deletion, and Cleanup history can put them back while they are still there. Emptying the Trash is the one permanent step, and it has its own warning.
+- System folders are always refused. In your Library, only known caches, logs and similar leftovers are offered.
+- Every file is checked again right before it moves, including for links that lead somewhere else.
+- Scheduled cleaning is limited to files that are rebuilt by themselves, and you agree to it once for each routine.
+- There is no "free up RAM" button, because that does not make a Mac faster.
+
+## Install
+
+Requires macOS 14 or later. To build it you need Apple's command line tools (`xcode-select --install`).
 
 ```bash
 bash run-pyro.sh
 ```
 
-The script builds a release executable, bundles it into `.build/Pyro.app`, applies an ad-hoc signature and opens it. Keep the project path stable for permissions. Rebuilding may require granting permissions again. No Developer ID signature or notarization yet.
+To make a zip for Apple silicon and Intel Macs:
 
-## Cleaning mode
+```bash
+scripts/package.sh
+```
 
-1. Right-click Pyro or open the menu bar icon; choose **Clean keyboard…**.
-2. Confirm the session. On first use, grant Accessibility permission in System Settings > Privacy & Security > Accessibility; retry after granting it. Input Monitoring may also be needed depending on macOS configuration.
-3. A maintenance card appears. Use the mouse to click **Unlock keyboard**, choose **Unlock keyboard** from the menu bar, or press **Control + Option + Shift + Esc**. A one-shot 60-second timer also ends the lock. Test each recovery route before cleaning.
-4. Pyro releases the event tap on unlock, sleep, display changes, tap-disable events and normal termination. If interception fails, Pyro does not claim that it has locked the keyboard.
+Pyro is not signed with an Apple Developer ID yet. On another Mac, macOS will block the first launch until you allow it in System Settings → Privacy & Security. With a certificate, set `PYRO_SIGN_ID` before packaging. Notarizing is a separate step. Because local builds are not signed with a fixed identity, macOS may ask for permissions again after you rebuild.
 
-This is not a security lock. Power/Touch ID, special hardware buttons, secure input, login windows and system-reserved commands may bypass session event interception. Do not use it as a substitute for shutting down a laptop before wet cleaning. If permission cannot be granted, do not attempt to clean while relying on this tool.
+## Permissions
 
-## Development roadmap
+All optional. Pyro tells you when something needs one.
 
-1. Foundation — implemented.
-2. Character and personality — implemented.
-3. Pomodoro — implemented.
-3.5. Dragon animation polish — ongoing.
-4. Keyboard cleaning — implemented in source; native acceptance testing required.
-5. Research and custom workspace launchers — planned.
-6. Settings, packaging and performance measurements — planned.
-7. Optional collectibles, costumes and extra utilities — future.
+| Permission | Used for |
+|---|---|
+| Accessibility | Locking the keyboard, moving windows, pasting for you |
+| Screen Recording | Screenshots and copying text off the screen |
+| Full Disk Access | Scanning protected places such as Safari's cache and the Trash |
+| Notifications | Telling you when a session or routine ends |
 
-## Architecture and status
+## If the keyboard is locked
 
-Swift/AppKit, SwiftUI, Core Animation, Core Graphics, Swift Package Manager and bundled PNG artwork. The event tap is created only while cleaning; there is no permanent keyboard listener. Nap mode suspends recurring character updates, but an active Pomodoro may still update. The app stays resident in memory. No actual CPU, energy or RAM benchmark is claimed. Native macOS build and real-device safety tests are required; no license selected yet.
+Click **Unlock**, hold **Esc** for 3 seconds, or press **⌃⌥⇧Esc**. It also unlocks when the time runs out, when the Mac sleeps and when Pyro quits. The power button and Touch ID are never blocked, so shut the Mac down before any wet cleaning.
+
+## For developers
+
+- `Sources/PyroCore`: logic with no interface, covered by tests
+- `Sources/Pyro`: the app, in SwiftUI and AppKit
+- `swift test` runs the tests. They only remove files in temporary folders. `PYRO_REAL_TRASH=1 swift test` adds one check against the real Trash, using a dummy file it makes itself.
+- `scripts/snapshots.sh <folder>` draws every page to an image using made-up data.
+
+Your data is in `~/Library/Application Support/Pyro`.
+
+## Licence
+
+[PolyForm Noncommercial 1.0.0](LICENSE). You may use, study, change and share Pyro for any noncommercial purpose. Selling it, or using it commercially, is not allowed without permission from Mariam Khalid.

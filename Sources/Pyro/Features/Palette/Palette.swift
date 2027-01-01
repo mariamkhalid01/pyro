@@ -91,7 +91,7 @@ final class Palette {
             return (score + 30, Result(id: s.id.uuidString, title: s.title, detail: "Snippet", symbol: "text.quote", hint: model.permissions.accessibility ? "Paste" : "Copy") { [model] in model!.clipboard.paste(model!.snippets.text(s)) })
         }
         var found = (actions + links + snippets).enumerated().sorted { ($0.element.0, -$0.offset) > ($1.element.0, -$1.offset) }.map(\.element.1)
-        if !text.isEmpty, top.isEmpty || found.isEmpty {
+        if !text.isEmpty, top.isEmpty {
             // Nothing obvious? Offer the words to the first few search engines.
             found += items.filter { $0.kind == .search }.prefix(3).map { i in
                 var r = launch(i, text, title: "Search \(i.title) for “\(text)”"); r.id = "search." + r.id; return r
@@ -133,6 +133,8 @@ struct PaletteView: View {
                             ForEach(Array(results.enumerated()), id: \.element.id) { i, r in
                                 row(r, on: i == p.selection).id(r.id)
                                     .onTapGesture { p.selection = i; p.runSelected(results) }
+                                    .accessibilityElement(children: .combine)
+                                    .accessibilityAction { p.selection = i; p.runSelected(results) }
                                     .accessibilityAddTraits(i == p.selection ? [.isButton, .isSelected] : .isButton)
                             }
                         }
@@ -158,7 +160,7 @@ struct PaletteView: View {
 
     private func row(_ r: Palette.Result, on: Bool) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: r.symbol).font(.system(size: 14)).frame(width: 22).foregroundStyle(on ? Design.ember : .secondary)
+            Image(systemName: r.symbol).accessibilityHidden(true).font(.system(size: 14)).frame(width: 22).foregroundStyle(on ? Design.ember : .secondary)
             Text(r.title).font(.system(size: 14)).lineLimit(1)
             Spacer(minLength: 12)
             Text(on ? "\(r.hint) ↩" : r.detail).font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(1)

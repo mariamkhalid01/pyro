@@ -9,7 +9,8 @@ struct SettingsView: View {
             ShortcutSettings().tabItem { Label("Shortcuts", systemImage: "command") }
             PermissionSettings().tabItem { Label("Permissions", systemImage: "hand.raised") }
         }
-        .frame(width: 520, height: 430)
+        .padding(.top, 10)
+        .frame(width: 520, height: 470)
         .tint(Design.ember)
     }
 }
@@ -48,7 +49,7 @@ private struct GeneralSettings: View {
                     }
                 }
             } footer: {
-                Text("Everything Pyro saves stays on this Mac. There is no account, no analytics and no tracking.").foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+                Text("Everything Pyro saves stays on this Mac. There is no account, no analytics and no tracking.").foregroundStyle(.secondary).multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .formStyle(.grouped)
@@ -84,7 +85,7 @@ private struct FocusSettings: View {
                 }
                 .onChange(of: reminder) { model.breaks.applyPreferences() }
             } footer: {
-                Text("Counts only time you are using the Mac, and stays quiet during focus sessions.").foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+                Text("Counts only time you are using the Mac, and stays quiet during focus sessions.").foregroundStyle(.secondary).multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
             }
             Section {
                 LabeledContent("History") {
@@ -109,7 +110,7 @@ private struct ShortcutSettings: View {
                 LabeledContent("Start focus session") { ShortcutField(name: "focus.start") }
                 LabeledContent("Clean keyboard") { ShortcutField(name: "keyboard.lock") }
             } footer: {
-                Text("Click a shortcut, then press new keys. Delete removes it. The Quick actions page has a shortcut for everything else.").foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+                Text("Click a shortcut, then press new keys. Delete removes it. The Quick actions page has a shortcut for everything else.").foregroundStyle(.secondary).multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
             }
             Section {
                 Picker("Lock the keyboard for", selection: $lockSeconds) { ForEach([30, 60, 120, 300], id: \.self) { Text(TimeInterval($0).spoken).tag($0) } }
@@ -131,7 +132,7 @@ private struct PermissionSettings: View {
                 PermissionRow(title: "Screen Recording", why: "Needed for screenshots and for copying text off the screen.",
                               granted: model.permissions.screen) { CGRequestScreenCaptureAccess(); SystemSettings.screenRecording.open() }
             } footer: {
-                Text("All are optional. Pyro works without them and tells you what it could not see.").foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+                Text("All are optional. Pyro works without them and tells you what it could not see.").foregroundStyle(.secondary).multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .formStyle(.grouped)

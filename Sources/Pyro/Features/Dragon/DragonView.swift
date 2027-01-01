@@ -83,6 +83,7 @@ private struct LookTile: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain).disabled(!unlocked)
+        .accessibilityLabel(unlocked ? look.title : "\(look.title), unlocks at \(look.sessions) sessions")
         .accessibilityAddTraits(chosen ? .isSelected : [])
     }
 }
