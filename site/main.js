@@ -51,8 +51,18 @@ const $ = id => document.getElementById(id);
   else {
     hoard.classList.add("scattered");
     const fly = hoard.querySelector(".fly");
+    // Counts only time the page is actually being drawn, so a background tab can't skip the landing.
+    const after = (ms, done) => {
+      let last;
+      const tick = now => { ms -= Math.min(now - (last ?? now), 100); last = now; ms > 0 ? requestAnimationFrame(tick) : done(); };
+      requestAnimationFrame(tick);
+    };
     let begun = false;
-    const start = () => begun || (begun = true) && setTimeout(() => { hoard.classList.replace("scattered", "flying"); setTimeout(settle, 2350); }, 900);
+    const start = () => {
+      if (begun) return;
+      begun = true;
+      after(900, () => { hoard.classList.replace("scattered", "flying"); after(2350, settle); });
+    };
     fly.decode().then(start, start);
     setTimeout(start, 1500); // Never wait on a slow image.
   }
