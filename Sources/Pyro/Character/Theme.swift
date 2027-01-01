@@ -14,26 +14,3 @@ enum PyroTheme {
     static let teal = NSColor(srgbRed: 0.24, green: 0.61, blue: 0.60, alpha: 1)
     static let track = NSColor(srgbRed: 0.22, green: 0.15, blue: 0.17, alpha: 1)
 }
-
-struct CleaningCard: View {
-    let unlock: () -> Void
-    var body: some View {
-        VStack(spacing: 12) {
-            HStack(spacing: 0) {
-                ForEach(0..<18) { i in
-                    Rectangle().fill(Color(nsColor: i.isMultiple(of: 2) ? PyroTheme.gold : PyroTheme.surface))
-                }
-            }.frame(height: 8).clipShape(RoundedRectangle(cornerRadius: 4))
-            Image(systemName: "keyboard.badge.ellipsis").font(.system(size: 28)).foregroundStyle(Color(nsColor: PyroTheme.gold))
-            Text("Keyboard cleaning").font(.system(size: 19, weight: .bold))
-            Text("Keyboard input is blocked.\nAutomatic unlock after 60 seconds.").font(.system(size: 12)).multilineTextAlignment(.center)
-            Button(action: unlock) {
-                Label("Unlock keyboard", systemImage: "lock.open").font(.system(size: 14, weight: .semibold)).padding(10).frame(maxWidth: .infinity)
-                    .background(Color(nsColor: PyroTheme.ember), in: RoundedRectangle(cornerRadius: 9)).foregroundStyle(Color(nsColor: PyroTheme.surface))
-            }.buttonStyle(.plain)
-            Text("Control + Option + Shift + Esc").font(.system(size: 11)).foregroundStyle(Color(nsColor: PyroTheme.gold))
-        }.padding(18).frame(width: 300, height: 230).foregroundStyle(Color(nsColor: PyroTheme.cream))
-            .background(Color(nsColor: PyroTheme.surface), in: RoundedRectangle(cornerRadius: 18))
-            .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Color(nsColor: PyroTheme.border), lineWidth: 1))
-    }
-}

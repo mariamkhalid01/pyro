@@ -52,7 +52,7 @@ final class DragonEntrance: NSView {
         sprite.bounds = CGRect(origin: .zero, size: size)
         sprite.position = .zero
         sprite.contentsGravity = .resizeAspect
-        sprite.contents = DragonArt.bitmap(DragonArt.load(name))
+        sprite.contents = DragonArt.bitmap(DragonArt.image(name, look: Prefs.dragonLook))
         sprite.magnificationFilter = .linear; sprite.minificationFilter = .linear
         if mirrored { sprite.transform = CATransform3DMakeScale(-1, 1, 1) }
         parent.addSublayer(sprite)
