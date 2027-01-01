@@ -1,6 +1,7 @@
 #if DEBUG
 import AppKit
 import SwiftUI
+import PyroCore
 
 /// Development aid: `PYRO_SNAPSHOTS=/folder Pyro` draws every page to a PNG and quits.
 /// Use it with `PYRO_DATA_DIR` so it never touches real data.
@@ -15,13 +16,23 @@ enum Snapshots {
             UserDefaults.standard.set(true, forKey: Prefs.Key.onboarded)
             windows.showMain()
             windows.mainWindow?.setContentSize(NSSize(width: 1080, height: 720))
-            if ProcessInfo.processInfo.environment["PYRO_SCAN"] != nil {
+            // Point scans at a prepared folder, so pictures never show real files.
+            if let sample = ProcessInfo.processInfo.environment["PYRO_SCAN"] {
+                let home = sample == "home" ? NSHomeDirectory() : sample
                 model.junk.start()
-                while model.junk.scan.isRunning { try? await Task.sleep(for: .milliseconds(100)) }
+                model.storage.start(home)
+                model.largeFiles.scan.run { _ in LargeFileFinder.find(in: home, minimum: 50_000_000) }
+                model.duplicates.folder = home
+                model.duplicates.start()
+                model.uninstaller.load()
+                let deadline = Date().addingTimeInterval(45)
+                while Date() < deadline, model.junk.scan.isRunning || model.storage.scan.isRunning || model.largeFiles.scan.isRunning || model.duplicates.scan.isRunning { try? await Task.sleep(for: .milliseconds(100)) }
+                print("scans finished in \(Int(45 - deadline.timeIntervalSinceNow)) s")
+                if let app = model.uninstaller.list.value?.first { model.uninstaller.choose(app) }
             }
             for section in AppSection.allCases where only?.contains(section.rawValue) ?? true {
                 model.section = section
-                try? await Task.sleep(for: .milliseconds(700))
+                try? await Task.sleep(for: .milliseconds(section == .monitor ? 12_000 : 700))
                 if let view = windows.mainWindow?.contentView?.superview { write(view, to: out.appendingPathComponent(section.rawValue + ".png")) }
             }
             for (name, view) in extras(model) {

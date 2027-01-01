@@ -8,7 +8,13 @@ final class AppModel {
     let focus = FocusController()
     let permissions = Permissions()
     let cleanup = Cleanup()
+    let monitor = MonitorModel()
     let junk = JunkModel()
+    let storage = StorageModel()
+    let largeFiles = LargeFilesModel()
+    let duplicates = DuplicatesModel()
+    let uninstaller = UninstallerModel()
+    let startup = StartupModel()
     @ObservationIgnored let lock = KeyboardLock()
     @ObservationIgnored let companion: CompanionController
 

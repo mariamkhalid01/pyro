@@ -62,7 +62,13 @@ struct SectionView: View {
         switch section {
         case .home: HomeView()
         case .focus: FocusView()
+        case .monitor: MonitorView()
         case .junk: JunkView()
+        case .storage: StorageView()
+        case .largeFiles: LargeFilesView()
+        case .duplicates: DuplicatesView()
+        case .uninstaller: UninstallerView()
+        case .startup: StartupView()
         case .history: CleanupHistoryView()
         }
     }

@@ -5,10 +5,20 @@ enum Design {
     static let ember = Color(nsColor: PyroTheme.ember)
     static let gold = Color(nsColor: PyroTheme.gold)
     static let teal = Color(nsColor: PyroTheme.teal)
+    /// The two chart colours, checked for colour-blind separation and contrast in both appearances.
+    static let seriesA = adaptive(light: 0xE04A26, dark: 0xFA5933)
+    static let seriesB = adaptive(light: 0x008C7D, dark: 0x12A594)
     static let hairline = Color.primary.opacity(0.08)
     static let fill = Color.primary.opacity(0.045)
     static let radius: CGFloat = 10
     static let gutter: CGFloat = 36
+
+    private static func adaptive(light: Int, dark: Int) -> Color {
+        func make(_ hex: Int) -> NSColor {
+            NSColor(srgbRed: CGFloat(hex >> 16 & 255) / 255, green: CGFloat(hex >> 8 & 255) / 255, blue: CGFloat(hex & 255) / 255, alpha: 1)
+        }
+        return Color(nsColor: NSColor(name: nil) { $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? make(dark) : make(light) })
+    }
 }
 
 /// A scrolling page with a title, a one-line explanation and optional actions.
@@ -213,4 +223,9 @@ extension TimeInterval {
         let m = Int(self / 60)
         return m >= 60 ? "\(m / 60) h \(m % 60) min" : "\(m) min"
     }
+}
+
+extension Int {
+    /// "1 file", "3 files".
+    func counted(_ noun: String, _ plural: String? = nil) -> String { "\(formatted()) \(self == 1 ? noun : plural ?? noun + "s")" }
 }

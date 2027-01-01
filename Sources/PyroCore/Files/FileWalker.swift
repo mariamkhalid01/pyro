@@ -11,6 +11,8 @@ public struct FileEntry: Sendable {
     public var isSymlink: Bool
     public var device: Int32
     public var inode: UInt64
+    /// Only a placeholder is on this Mac; the contents are in iCloud or another cloud drive.
+    public var inCloudOnly: Bool
 }
 
 public struct FolderMeasure: Equatable, Sendable {
@@ -27,8 +29,10 @@ public enum FileWalker {
     public enum Step { case go, skipFolder, stop }
 
     /// Visits everything under `root`, including `root` itself. Stops when the current task is cancelled.
-    /// - Parameter onUnreadable: called with each path that could not be read.
-    public static func walk(_ root: String, onUnreadable: (String) -> Void = { _ in }, visit: (FileEntry) -> Step) {
+    /// - Parameters:
+    ///   - onUnreadable: called with each path that could not be read.
+    ///   - leave: called with each folder once everything inside it has been visited.
+    public static func walk(_ root: String, onUnreadable: (String) -> Void = { _ in }, leave: (String) -> Void = { _ in }, visit: (FileEntry) -> Step) {
         guard let first = strdup(root) else { return }
         defer { free(first) }
         var argv: [UnsafeMutablePointer<CChar>?] = [first, nil]
@@ -40,7 +44,9 @@ public enum FileWalker {
             if count & 0xFF == 0, Task.isCancelled { return }
             let info = Int32(node.pointee.fts_info)
             switch info {
-            case FTS_DP: continue
+            case FTS_DP:
+                leave(String(cString: node.pointee.fts_path))
+                continue
             case FTS_DNR, FTS_ERR, FTS_NS:
                 onUnreadable(String(cString: node.pointee.fts_path))
                 continue
@@ -54,7 +60,8 @@ public enum FileWalker {
                 modified: Date(timeIntervalSince1970: TimeInterval(st.st_mtimespec.tv_sec)),
                 isDirectory: info == FTS_D,
                 isSymlink: info == FTS_SL || info == FTS_SLNONE,
-                device: st.st_dev, inode: UInt64(st.st_ino))
+                device: st.st_dev, inode: UInt64(st.st_ino),
+                inCloudOnly: st.st_flags & UInt32(SF_DATALESS) != 0)
             switch visit(entry) {
             case .go: break
             case .skipFolder: if info == FTS_D { fts_set(stream, node, FTS_SKIP) }
