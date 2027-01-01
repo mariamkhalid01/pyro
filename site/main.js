@@ -282,26 +282,21 @@ const moving = document.documentElement.classList.contains("moving");
   });
 }
 
-// The newest release, straight from GitHub, so the page never promises a version that is not there.
-fetch("https://api.github.com/repos/mariamkhalid01/pyro/releases/latest").then(r => {
-  if (r.status === 404) $("release").textContent = "The first version isn’t out yet. It will appear here as soon as it is.";
-  return r.ok ? r.json() : null;
-}).then(release => {
-  const dmg = release?.assets.find(a => a.name.endsWith(".dmg"));
-  if (!dmg) return;
-  const version = release.tag_name.replace(/^v/, "");
-  const when = new Date(release.published_at).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+// The newest release, so the page never promises a version that is not there.
+fetch("/api/release").then(r => r.ok ? r.json() : null).then(release => {
+  if (!release) return;
+  if (!release.version) { $("release").textContent = "The first version isn’t out yet. It will appear here as soon as it is."; return; }
+  const when = new Date(release.date).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
   // One press downloads the disk image, then the page shows what to do with it.
   for (const button of document.querySelectorAll("[data-install]")) {
-    button.href = dmg.browser_download_url;
+    button.href = `/install/Pyro-${release.version}.dmg`;
     button.addEventListener("click", () => {
       $("after").open = true;
       $("after").scrollIntoView({ behavior: moving ? "smooth" : "auto", block: "center" });
     });
   }
-  const notes = document.createElement("a"); notes.href = release.html_url; notes.textContent = "What changed";
-  $("release").replaceChildren(`${(dmg.size / 1e6).toFixed(1)} MB, version ${version}, released ${when}. `, notes);
-  document.querySelector("[data-version]").textContent = `. Version ${version}`;
+  $("release").textContent = `${(release.size / 1e6).toFixed(1)} MB, version ${release.version}, released ${when}.`;
+  document.querySelector("[data-version]").textContent = `. Version ${release.version}`;
 }).catch(() => {});
 
 // The dragon only breathes fire once you can see it.

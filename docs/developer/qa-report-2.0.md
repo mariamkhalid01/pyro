@@ -88,7 +88,7 @@ Fireworks and sparks are drawn by macOS itself, and that work is not counted her
 |---|---|
 | 1440 by 900 and 375 by 812 in a desktop browser | Pass, nothing overflows |
 | All images load | Pass |
-| Install button before a release exists | Pass. It opens the releases page, and the site says the first version is not out yet. |
+| Install button before a release exists | Pass. It shows what to expect, and the site says the first version is not out yet. |
 | Version and download link from a real release | Not testable until the first release is published |
 
 ## Faults found and fixed

@@ -111,7 +111,7 @@ Without them the workflow makes an ad hoc build.
    git tag v2.1.0 && git push origin v2.1.0
    ```
 
-The workflow stops if the tag and `Info.plist` disagree. Once the release is public, the website finds it by itself: `site/main.js` asks GitHub for the latest release and fills in the version, size and download link. Nothing on the site needs editing.
+The workflow stops if the tag and `Info.plist` disagree. Once the release is public, the website finds it by itself: `site/api/release.mjs` looks up the latest release and the page fills in the version and size. Downloads go through `/install/`, which `site/vercel.json` passes on to GitHub, so the page itself never links there. Nothing on the site needs editing.
 
 To withdraw a release, delete it on GitHub. The site then shows the one before.
 

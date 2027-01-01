@@ -6,7 +6,7 @@ Pyro keeps everything on the Mac. It contains no analytics, crash reporting, upd
 grep -rnE "URLSession|NWConnection|CFSocket" Sources
 ```
 
-Two things can look like network use. Opening a website hands its address to the default browser. The website in `site/` asks GitHub for the newest release, but it is not part of the app.
+Two things can look like network use. Opening a website hands its address to the default browser. The website in `site/` looks up the newest release, but it is not part of the app.
 
 ## Files
 

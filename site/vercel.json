@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/install/Pyro-:version.dmg", "destination": "https://github.com/mariamkhalid01/pyro/releases/download/v:version/Pyro-:version.dmg" }
+  ]
+}
