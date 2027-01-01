@@ -56,9 +56,10 @@ final class AppModel {
         lock.onChange = { [unowned self] in companion.lockChanged() }
         companion.greetings = { [unowned self] in dragonMood.greetings + Prefs.dragonLook.sayings }
         celebrations.busy = { [unowned self] in (focus.isActive && !focus.isPaused) || lock.active }
-        cleanup.onCleaned = { [unowned self] in companion.celebrate("\($0.bytes) cleared away!") }
+        cleanup.onCleaned = { [unowned self] in findTreasure(); companion.celebrate("\($0.bytes) cleared away!") }
         focus.onChange = { [unowned self] in companion.focusChanged() }
         focus.onFinish = { [unowned self] in finished($0) }
+        findTreasure()
     }
 
     /// A short message from the dragon, or a notification when it is hidden.
@@ -77,6 +78,7 @@ final class AppModel {
     }
 
     private func finished(_ record: FocusRecord) {
+        findTreasure()
         if Prefs.focusSound { NSSound(named: "Glass")?.play() }
         let wasFocus = record.phase == .focus
         let progress = dragonProgress
@@ -92,7 +94,8 @@ final class AppModel {
 
     var dragonProgress: DragonProgress { dragons.progress }
     var dragonName: String { let n = UserDefaults.standard.string(forKey: Prefs.Key.dragonName) ?? ""; return n.isEmpty ? "Your dragon" : n }
-    var treasures: Set<Treasure> { Treasure.earned(focus.records, cleaned: !cleanup.history.isEmpty) }
+    var treasures: Set<Treasure> { dragons.record.treasure ?? [] }
+    private func findTreasure() { dragons.keep(Treasure.earned(focus.records, cleaned: !cleanup.history.isEmpty)) }
     var dragonMood: DragonMood {
         .now(finishedToday: focus.completedToday, streak: focus.stats.streak(at: focus.now), hour: Calendar.current.component(.hour, from: Date()))
     }

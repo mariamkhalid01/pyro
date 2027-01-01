@@ -9,7 +9,8 @@ enum DragonArt {
     static func load(_ name: String) -> NSImage? {
         let bundled = Bundle.main.resourceURL?.appendingPathComponent("Art/\(name).png")
         if let bundled, FileManager.default.fileExists(atPath: bundled.path) { return NSImage(contentsOf: bundled) }
-        guard let url = Bundle.module.url(forResource: name, withExtension: "png", subdirectory: "Art") else { return nil }
+        // Beside the executable under `swift run`. Bundle.module would do this too, but it writes the builder's own folder path into the app.
+        guard let url = Bundle(url: Bundle.main.bundleURL.appendingPathComponent("Pyro_Pyro.bundle"))?.url(forResource: name, withExtension: "png", subdirectory: "Art") else { return nil }
         return NSImage(contentsOf: url)
     }
 

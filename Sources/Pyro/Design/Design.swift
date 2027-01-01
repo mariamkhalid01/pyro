@@ -322,6 +322,35 @@ struct QuietButtonStyle: ButtonStyle {
     }
 }
 
+/// A switch that is lit when it is on, whether or not its window is in front. macOS greys its own out.
+struct FireSwitchStyle: ToggleStyle {
+    /// In a form the label sits on the left, across the whole row.
+    var labelled = false
+    @Environment(\.isEnabled) private var enabled
+    @Environment(\.controlSize) private var size
+    @Environment(\.accessibilityReduceMotion) private var still
+    func makeBody(configuration: Configuration) -> some View {
+        let on = configuration.isOn, h: CGFloat = size == .mini || size == .small ? 16 : 20
+        HStack {
+            if labelled { configuration.label.accessibilityHidden(true); Spacer() }
+            Button { configuration.isOn.toggle() } label: {
+                Capsule().fill(on ? Design.accent : Design.text.opacity(0.16))
+                    .overlay(Capsule().strokeBorder(Design.text.opacity(on ? 0 : 0.28)))
+                    .overlay(alignment: on ? .trailing : .leading) { Circle().fill(on ? Design.ground : Design.text).padding(3) }
+                    .frame(width: h * 1.75, height: h).contentShape(Capsule())
+                    // Unseen, but it is what gives the button its name in VoiceOver.
+                    .background { configuration.label.labelStyle(.titleOnly).lineLimit(1).foregroundStyle(.clear).frame(width: 1, height: 1).clipped() }
+            }
+            .buttonStyle(.plain)
+            .animation(still ? nil : .easeOut(duration: 0.16), value: on)
+            .accessibilityValue(on ? "On" : "Off")
+            .accessibilityAddTraits(.isToggle)
+        }
+        .opacity(enabled ? 1 : 0.45)
+    }
+}
+extension ToggleStyle where Self == FireSwitchStyle { static var fire: FireSwitchStyle { .init() } }
+
 extension ButtonStyle where Self == EmberButtonStyle { static var ember: EmberButtonStyle { .init() } }
 extension ButtonStyle where Self == QuietButtonStyle { static var quiet: QuietButtonStyle { .init() } }
 

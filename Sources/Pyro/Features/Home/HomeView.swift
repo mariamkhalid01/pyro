@@ -151,7 +151,7 @@ struct HomeView: View {
                 Button(model.lock.active ? "Unlock" : "Lock keys") { model.toggleKeyboardLock() }
             }
             Row(symbol: "cup.and.heat.waves", tint: model.keepAwake.active ? Design.accent : nil, title: "Keep the Mac awake", detail: model.keepAwake.status, last: true) {
-                Toggle("Keep the Mac awake", isOn: Binding(get: { model.keepAwake.active }, set: { $0 ? model.keepAwake.start(minutes: nil) : model.keepAwake.stop() })).toggleStyle(.switch).labelsHidden()
+                Toggle("Keep the Mac awake", isOn: Binding(get: { model.keepAwake.active }, set: { $0 ? model.keepAwake.start(minutes: nil) : model.keepAwake.stop() })).toggleStyle(.fire).labelsHidden()
             }
         }
     }

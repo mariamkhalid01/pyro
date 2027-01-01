@@ -11,9 +11,14 @@ STAGE="$DIST/stage"
 rm -rf "$STAGE" "$DMG"
 mkdir -p "$STAGE"
 
-SLICES=()
+# The two builds share nothing, so they run side by side.
+SLICES=(); JOBS=()
 for arch in arm64 x86_64; do
-  swift build -c release --product Pyro --triple "$arch-apple-macosx14.0" --scratch-path ".build/$arch"
+  swift build -c release --product Pyro --triple "$arch-apple-macosx14.0" --scratch-path ".build/$arch" &
+  JOBS+=($!)
+done
+for job in "${JOBS[@]}"; do wait "$job"; done
+for arch in arm64 x86_64; do
   SLICES+=("$(swift build -c release --triple "$arch-apple-macosx14.0" --scratch-path ".build/$arch" --show-bin-path)/Pyro")
 done
 lipo -create "${SLICES[@]}" -output "$DIST/Pyro-universal"

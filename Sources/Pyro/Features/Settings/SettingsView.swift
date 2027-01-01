@@ -32,7 +32,7 @@ struct SettingsView: View {
                 case .access: PermissionSettings()
                 }
             }
-            .scrollContentBackground(.hidden)
+            .scrollContentBackground(.hidden).toggleStyle(FireSwitchStyle(labelled: true))
         }
         .ignoresSafeArea(.container, edges: .top)
         .frame(width: 540, height: 520)
@@ -159,7 +159,7 @@ private struct FocusSettings: View {
             Section {
                 LabeledContent("History") {
                     Button("Clear…", role: .destructive) {
-                        if Dialog.confirm("Clear focus history?", "All saved sessions and your streak will be removed. This cannot be undone. Your dragons stay.", action: "Clear history", destructive: true) { model.dragons.clearHistory() }
+                        if Dialog.confirm("Clear focus history?", "All saved sessions and your streak will be removed. This cannot be undone. Your dragons and treasure stay.", action: "Clear history", destructive: true) { model.dragons.clearHistory() }
                     }
                     .disabled(model.focus.records.isEmpty)
                 }

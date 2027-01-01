@@ -27,7 +27,7 @@ struct StartupView: View {
         } content: {
             RowGroup(title: "Apps that open at login", footnote: "macOS does not let one app list or change another app's login item, so those are managed in System Settings.") {
                 Row(symbol: "flame", tint: Design.accent, title: "Pyro") {
-                    Toggle("Open Pyro at login", isOn: Binding(get: { model.permissions.opensAtLogin }, set: { model.permissions.setOpensAtLogin($0) })).toggleStyle(.switch).labelsHidden()
+                    Toggle("Open Pyro at login", isOn: Binding(get: { model.permissions.opensAtLogin }, set: { model.permissions.setOpensAtLogin($0) })).toggleStyle(.fire).labelsHidden()
                 }
                 Row(symbol: "gearshape", title: "Every other app", last: true) { Button("Open Login Items") { SystemSettings.loginItems.open() } }
             }
@@ -49,7 +49,7 @@ struct StartupView: View {
                         title: item.label, detail: detail(item), last: item.id == items.last?.id) {
                         if model.startup.busy == item.id { ProgressView().controlSize(.small) }
                         if item.canToggle {
-                            Toggle(item.label, isOn: Binding(get: { item.enabled }, set: { on in Task { await model.startup.set(item, on) } })).toggleStyle(.switch).labelsHidden()
+                            Toggle(item.label, isOn: Binding(get: { item.enabled }, set: { on in Task { await model.startup.set(item, on) } })).toggleStyle(.fire).labelsHidden()
                         } else {
                             Text(item.enabled ? "On" : "Off").font(.system(size: 12)).foregroundStyle(Design.soft)
                         }

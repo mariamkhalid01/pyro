@@ -34,7 +34,7 @@ struct AutomationsView: View {
                             ShortcutField(name: Automations.hotKey(r))
                             if auto.running == r.id { Button("Stop") { auto.stop() }.controlSize(.small) } else { Button("Run") { auto.run(r) }.controlSize(.small) }
                             Button("Edit") { editing = r }.controlSize(.small)
-                            Toggle("Enabled", isOn: Binding(get: { r.enabled }, set: { auto.setEnabled(r, $0) })).toggleStyle(.switch).labelsHidden().controlSize(.small)
+                            Toggle("Enabled", isOn: Binding(get: { r.enabled }, set: { auto.setEnabled(r, $0) })).toggleStyle(.fire).labelsHidden().controlSize(.small)
                                 .opacity(r.trigger == .manual ? 0 : 1).disabled(r.trigger == .manual)
                         }
                     }

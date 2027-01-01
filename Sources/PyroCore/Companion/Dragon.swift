@@ -137,7 +137,16 @@ public struct DragonRecord: Codable, Equatable, Sendable {
     public var carried = 0
     /// Dragons whose hatching has been watched.
     public var met: Set<DragonLook> = [.ember]
+    /// Treasure found so far. Kept here so that clearing a history never loses any. Missing in files from before it existed.
+    public private(set) var treasure: Set<Treasure>?
     public init() {}
+
+    /// Returns true if any of these are new.
+    public mutating func keep(_ found: Set<Treasure>) -> Bool {
+        let all = (treasure ?? []).union(found)
+        defer { treasure = all }
+        return all != treasure
+    }
 
     public func progress(history: Int) -> DragonProgress { DragonProgress(sessions: carried + history) }
     public func waiting(history: Int) -> [DragonLook] { progress(history: history).unlocked.filter { !met.contains($0) } }
@@ -149,7 +158,7 @@ public struct DragonRecord: Codable, Equatable, Sendable {
 }
 
 /// Small keepsakes worked out from what already happened. Nothing is ever taken back for missing a day.
-public enum Treasure: String, CaseIterable, Identifiable, Sendable {
+public enum Treasure: String, Codable, CaseIterable, Identifiable, Sendable {
     case firstFlame, earlyWings, nightWatch, deepDive, fullHoard, steadyFire, tenHours, cleanCave
     public var id: String { rawValue }
 

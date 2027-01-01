@@ -30,6 +30,16 @@ import Testing
         #expect(r.waiting(history: 13) == [.amethyst])
     }
 
+    @Test func treasureIsNeverTakenBack() throws {
+        var r = DragonRecord()
+        let first = r.keep([.firstFlame, .cleanCave]), again = r.keep([.firstFlame])
+        #expect(first && !again)
+        #expect(r.treasure == [.firstFlame, .cleanCave])
+        // A file written before treasure was saved still opens.
+        let old = try JSONDecoder().decode(DragonRecord.self, from: Data(#"{"carried":4,"met":["ember","moss"]}"#.utf8))
+        #expect(old.carried == 4 && old.treasure == nil)
+    }
+
     @Test func upgradingDoesNotRepeatOldUnlocks() {
         #expect(DragonRecord.upgrading(history: 30).waiting(history: 30).isEmpty)
         #expect(DragonRecord.upgrading(history: 30).waiting(history: 50) == [.gold])

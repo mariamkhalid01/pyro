@@ -22,6 +22,8 @@ final class DragonKeeper {
 
     func meet(_ look: DragonLook) { guard progress.has(look) else { return }; record.met.insert(look); store.save(record) }
 
+    func keep(_ found: Set<Treasure>) { if record.keep(found) { store.save(record) } }
+
     /// Clears the focus history but keeps every session counted towards the dragons.
     func clearHistory() {
         record.carried = progress.sessions

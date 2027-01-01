@@ -76,7 +76,7 @@ struct DragonView: View {
                 if ready {
                     Button("Hatch the egg") { hatch(star) }.buttonStyle(FireButton(look: star)).disabled(hatching != nil).padding(.top, 12)
                 } else {
-                    FireBar(fraction: progress.growth(star), look: star).frame(width: 260).padding(.top, 14)
+                    FireBar(fraction: progress.growth(star), look: star).frame(maxWidth: 260).padding(.top, 14)
                     Text("\(progress.remaining(star).counted("more focus session", "more focus sessions")) until it hatches").font(.system(size: 13))
                     if star != progress.nextDragon { Text("\(progress.nextDragon?.title ?? "")’s comes first.").font(.system(size: 13)).foregroundStyle(soft) }
                 }
@@ -85,10 +85,17 @@ struct DragonView: View {
                 Text(star.epithet).font(.system(size: 15, weight: .medium)).foregroundStyle(Color(nsColor: c.flame))
                 Text(saying.map { "“\($0)”" } ?? star.story).font(.system(size: 14)).foregroundStyle(soft).lineSpacing(3)
                     .frame(minHeight: 62, alignment: .topLeading).fixedSize(horizontal: false, vertical: true).contentTransition(.opacity)
-                HStack(spacing: 12) {
-                    if star == look { Label("On duty", systemImage: "checkmark").font(.system(size: 13, weight: .semibold)).frame(height: 32) }
-                    else { Button("Put \(star.title) on duty") { adopt(star) }.buttonStyle(FireButton(look: star)) }
-                    if star == look { Button("Call to the desktop") { model.summon() } }
+                Group {
+                    if star == look {
+                        let duty = Label("On duty", systemImage: "checkmark").font(.system(size: 13, weight: .semibold)).fixedSize()
+                        let call = Button("Call to the desktop") { model.summon() }.fixedSize()
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: 12) { duty.frame(height: 32); call }
+                            VStack(alignment: .leading, spacing: 10) { duty; call }
+                        }
+                    } else {
+                        Button("Put \(star.title) on duty") { adopt(star) }.buttonStyle(FireButton(look: star))
+                    }
                 }
                 .padding(.top, 8)
             }
@@ -174,20 +181,20 @@ struct DragonView: View {
             Row(title: "Effect", detail: DragonEffect.allCases.first { !progress.has($0) }.map { "\($0.title) arrives after \($0.sessions) sessions." }) {
                 Picker("Effect", selection: $effect) { ForEach(DragonEffect.allCases.filter(progress.has)) { Text($0.title).tag($0) } }.labelsHidden().fixedSize()
             }
-            Row(title: "Dress the app to match", detail: "Pyro takes on the colours of the dragon on duty.", last: true) { Toggle("Dress the app to match", isOn: $follows).toggleStyle(.switch).labelsHidden() }
+            Row(title: "Dress the app to match", detail: "Pyro takes on the colours of the dragon on duty.", last: true) { Toggle("Dress the app to match", isOn: $follows).toggleStyle(.fire).labelsHidden() }
         }
     }
 
     private var desktop: some View {
         RowGroup(title: "On the desktop", footnote: "Drag to move it. Click to say hello, double-click to make it happy, right-click for the menu.") {
             Row(title: "Show the dragon") {
-                Toggle("Show the dragon", isOn: Binding(get: { model.companionVisible }, set: { _ in model.toggleCompanion() })).toggleStyle(.switch).labelsHidden()
+                Toggle("Show the dragon", isOn: Binding(get: { model.companionVisible }, set: { _ in model.toggleCompanion() })).toggleStyle(.fire).labelsHidden()
             }
             Row(title: "Size") {
                 Picker("Size", selection: $size) { Text("Small").tag(0.75); Text("Medium").tag(1.0); Text("Large").tag(1.5) }.pickerStyle(.segmented).labelsHidden().fixedSize()
             }
-            Row(title: "Stay above windows", detail: "When off, it sits on the desktop behind your windows.") { Toggle("Stay above windows", isOn: $onTop).toggleStyle(.switch).labelsHidden() }
-            Row(title: "Small movements", detail: "Breathing, hops and glances. Always off when macOS is set to reduce motion.", last: true) { Toggle("Small movements", isOn: $lively).toggleStyle(.switch).labelsHidden() }
+            Row(title: "Stay above windows", detail: "When off, it sits on the desktop behind your windows.") { Toggle("Stay above windows", isOn: $onTop).toggleStyle(.fire).labelsHidden() }
+            Row(title: "Small movements", detail: "Breathing, hops and glances. Always off when macOS is set to reduce motion.", last: true) { Toggle("Small movements", isOn: $lively).toggleStyle(.fire).labelsHidden() }
         }
     }
 }
