@@ -68,15 +68,15 @@ struct LargeFilesView: View {
                         Table(files, selection: $large.selected, sortOrder: $order) {
                             TableColumn("Name", value: \.name) { f in
                                 HStack(spacing: 8) {
-                                    Image(systemName: f.category.symbol).foregroundStyle(.secondary).frame(width: 18)
+                                    Image(systemName: f.category.symbol).foregroundStyle(Design.soft).frame(width: 18)
                                     VStack(alignment: .leading, spacing: 1) {
                                         Text(f.name).lineLimit(1).truncationMode(.middle)
-                                        Text(Finder.pretty((f.path as NSString).deletingLastPathComponent)).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                                        Text(Finder.pretty((f.path as NSString).deletingLastPathComponent)).font(.system(size: 11)).foregroundStyle(Design.soft).lineLimit(1).truncationMode(.middle)
                                     }
                                 }
                                 .padding(.vertical, 3)
                             }
-                            TableColumn("Last changed", value: \.modified) { Text($0.modified.formatted(date: .abbreviated, time: .omitted)).foregroundStyle(.secondary) }.width(110)
+                            TableColumn("Last changed", value: \.modified) { Text($0.modified.formatted(date: .abbreviated, time: .omitted)).foregroundStyle(Design.soft) }.width(110)
                             TableColumn("Size", value: \.bytes) { Text($0.bytes.bytes).monospacedDigit() }.width(90)
                         }
                         .tableStyle(.inset(alternatesRowBackgrounds: false))

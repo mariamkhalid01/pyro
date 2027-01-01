@@ -31,7 +31,7 @@ struct TextToolsView: View {
                         Button("Copy") { model.clipboard.copy(out) }.disabled(out.isEmpty)
                     }
                 case .failure(let e):
-                    pane("Result", "") { Label(e.localizedDescription, systemImage: "exclamationmark.triangle").foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading) } actions: { EmptyView() }
+                    pane("Result", "") { Label(e.localizedDescription, systemImage: "exclamationmark.triangle").foregroundStyle(Design.soft).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading) } actions: { EmptyView() }
                 }
             }
             .padding(.horizontal, Design.gutter).padding(.bottom, 28)
@@ -41,8 +41,8 @@ struct TextToolsView: View {
     private func pane(_ title: String, _ note: String, @ViewBuilder content: () -> some View, @ViewBuilder actions: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text(title).font(.system(size: 13, weight: .semibold)).foregroundStyle(.secondary)
-                Text(note).font(.system(size: 11)).foregroundStyle(.secondary)
+                Text(title).font(.system(size: 13, weight: .semibold)).foregroundStyle(Design.text)
+                Text(note).font(.system(size: 11)).foregroundStyle(Design.soft)
                 Spacer()
                 actions()
             }

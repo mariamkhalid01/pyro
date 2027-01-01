@@ -170,7 +170,7 @@ final class CompanionController {
         let pose: DinoView.SessionPose? = active ? (focus.phase == .focus ? .reading : .resting) : nil
         if avatar.sessionPose != pose { avatar.sessionPose = pose }
         if active && onStage {
-            let heading = focus.label.isEmpty ? (focus.phase == .focus ? "FOCUS SESSION" : "BREAK TIME") : focus.label.uppercased()
+            let heading = focus.label.isEmpty ? (focus.phase == .focus ? "Focus session" : "Break time") : focus.label
             timerCard.update(title: heading, time: focus.display, progress: focus.fractionRemaining, paused: focus.isPaused)
         }
     }
@@ -184,6 +184,7 @@ final class CompanionController {
     /// Applies the chosen look, size and behaviour.
     func applyPreferences() {
         avatar.look = Prefs.dragonLook
+        timerCard.applyColours()
         avatar.effect = Prefs.dragonEffect
         avatar.lively = Prefs.dragonLively
         // Just above the desktop icons, or above ordinary windows.
@@ -241,11 +242,11 @@ private struct SpeechBubble: View {
             .font(.system(size: 13, weight: .medium))
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 14).padding(.vertical, 10)
+            .padding(.horizontal, 16).padding(.vertical, 10)
             .frame(maxWidth: 240)
             .foregroundStyle(Color(nsColor: PyroTheme.cream))
-            .background(Color(nsColor: PyroTheme.surface), in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.white.opacity(0.1)))
+            .background(Color(nsColor: PyroTheme.surface), in: RoundedRectangle(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color(nsColor: PyroTheme.flame).opacity(0.35)))
             .fixedSize()
     }
 }

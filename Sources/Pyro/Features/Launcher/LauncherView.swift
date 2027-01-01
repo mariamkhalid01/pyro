@@ -56,7 +56,7 @@ struct LauncherView: View {
         } content: {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 10) {
-                    TextField("Research a topic", text: $query).textFieldStyle(.roundedBorder).controlSize(.large).focused($searching)
+                    TextField("Research a topic", text: $query).field().focused($searching)
                         .onSubmit { if let first = searches.first, !query.isEmpty { launcher.open(first, query: query) } }
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack { ForEach(searches) { s in Button(s.title) { launcher.open(s, query: query) }.disabled(query.trimmingCharacters(in: .whitespaces).isEmpty) } }
@@ -69,7 +69,7 @@ struct LauncherView: View {
                             icon(i).frame(width: 22)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(i.title)
-                                Text(i.target).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                                Text(i.target).font(.system(size: 11)).foregroundStyle(Design.soft).lineLimit(1).truncationMode(.middle)
                             }
                             Spacer()
                             if !i.keyword.isEmpty { Text(i.keyword).font(.system(size: 12, design: .monospaced)).padding(.horizontal, 7).padding(.vertical, 2).background(Design.fill, in: RoundedRectangle(cornerRadius: 5)) }
@@ -83,7 +83,7 @@ struct LauncherView: View {
                 }
                 .listStyle(.inset).scrollContentBackground(.hidden).padding(.horizontal, Design.gutter - 16)
                 Text("Press \(model.hotKeys.combos["palette"]?.text ?? "the command bar shortcut") anywhere, then type a keyword and your topic, such as “gs sleep and memory”.")
-                    .font(.system(size: 12)).foregroundStyle(.secondary).padding(.horizontal, Design.gutter).padding(.bottom, 16)
+                    .font(.system(size: 12)).foregroundStyle(Design.soft).padding(.horizontal, Design.gutter).padding(.bottom, 16)
             }
         }
         .sheet(item: $editing) { LauncherEditor(item: $0).environment(model) }
@@ -91,7 +91,7 @@ struct LauncherView: View {
 
     @ViewBuilder private func icon(_ i: LauncherItem) -> some View {
         if i.kind == .app || i.kind == .folder, let u = i.url() { Image(nsImage: NSWorkspace.shared.icon(forFile: u.path)).resizable().frame(width: 20, height: 20) }
-        else { Image(systemName: i.kind.symbol).foregroundStyle(.secondary) }
+        else { Image(systemName: i.kind.symbol).foregroundStyle(Design.soft) }
     }
 }
 
@@ -118,7 +118,7 @@ private struct LauncherEditor: View {
                 case .app, .folder:
                     LabeledContent(item.kind.title) {
                         HStack {
-                            Text(item.target.isEmpty ? "None chosen" : Finder.pretty(item.target)).lineLimit(1).truncationMode(.middle).foregroundStyle(.secondary)
+                            Text(item.target.isEmpty ? "None chosen" : Finder.pretty(item.target)).lineLimit(1).truncationMode(.middle).foregroundStyle(Design.soft)
                             Button("Choose…", action: choose)
                         }
                     }
@@ -127,14 +127,14 @@ private struct LauncherEditor: View {
             .formStyle(.grouped)
             HStack {
                 if exists { Button("Delete", role: .destructive) { model.launcher.remove(item); dismiss() } }
-                Text(item.title.isEmpty ? "" : problem ?? "").font(.system(size: 12)).foregroundStyle(.secondary)
+                Text(item.title.isEmpty ? "" : problem ?? "").font(.system(size: 12)).foregroundStyle(Design.soft)
                 Spacer()
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
                 Button("Save") { model.launcher.save(item); dismiss() }.buttonStyle(.ember).keyboardShortcut(.defaultAction).disabled(problem != nil)
             }
             .padding(16)
         }
-        .frame(width: 460, height: 280).tint(Design.ember)
+        .frame(width: 460, height: 280).pyroStyle()
     }
 
     private func choose() {

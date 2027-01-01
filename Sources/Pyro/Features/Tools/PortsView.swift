@@ -10,7 +10,7 @@ struct PortsView: View {
             Button("Refresh", action: load).disabled(scan.isRunning)
         } content: {
             switch scan.state {
-            case .done(let ports) where ports.isEmpty: Text("Nothing of yours is listening.").foregroundStyle(.secondary)
+            case .done(let ports) where ports.isEmpty: Text("Nothing of yours is listening.").foregroundStyle(Design.soft)
             case .done(let ports):
                 RowGroup(footnote: "Programs run by other users of this Mac are not listed.") {
                     ForEach(ports) { p in
@@ -20,7 +20,7 @@ struct PortsView: View {
                         }
                     }
                 }
-            case .failed(let why): Text(why).foregroundStyle(.secondary)
+            case .failed(let why): Text(why).foregroundStyle(Design.soft)
             default: ProgressView().controlSize(.small)
             }
         }

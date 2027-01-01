@@ -2,17 +2,84 @@ import SwiftUI
 import PyroCore
 
 struct SettingsView: View {
-    var body: some View {
-        TabView {
-            GeneralSettings().tabItem { Label("General", systemImage: "gearshape") }
-            FocusSettings().tabItem { Label("Focus", systemImage: "timer") }
-            ShortcutSettings().tabItem { Label("Shortcuts", systemImage: "command") }
-            PermissionSettings().tabItem { Label("Permissions", systemImage: "hand.raised") }
-        }
-        .padding(.top, 10)
-        .frame(width: 520, height: 470)
-        .tint(Design.ember)
+    enum Tab: String, CaseIterable, Identifiable {
+        case general = "General", focus = "Focus", shortcuts = "Shortcuts", birthday = "Birthday", access = "Access"
+        var id: String { rawValue }
+        var symbol: String { switch self { case .general: "gearshape"; case .focus: "timer"; case .shortcuts: "command"; case .birthday: "birthday.cake"; case .access: "hand.raised" } }
     }
+    @State var tab = Tab.general
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 4) {
+                ForEach(Tab.allCases) { t in
+                    Button { tab = t } label: {
+                        VStack(spacing: 5) { Image(systemName: t.symbol).font(.system(size: 17)).frame(height: 20); Text(t.rawValue).font(.system(size: 11.5, weight: .medium)) }
+                            .foregroundStyle(tab == t ? Design.accent : Design.soft)
+                            .frame(width: 84, height: 52)
+                            .background(tab == t ? Design.lift : .clear, in: RoundedRectangle(cornerRadius: 10)).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain).accessibilityAddTraits(tab == t ? .isSelected : [])
+                }
+            }
+            .frame(maxWidth: .infinity).padding(.top, 34).padding(.bottom, 10).background(Design.deep)
+            Group {
+                switch tab {
+                case .general: GeneralSettings()
+                case .focus: FocusSettings()
+                case .shortcuts: ShortcutSettings()
+                case .birthday: BirthdaySettings()
+                case .access: PermissionSettings()
+                }
+            }
+            .scrollContentBackground(.hidden)
+        }
+        .ignoresSafeArea(.container, edges: .top)
+        .frame(width: 540, height: 520)
+        .background(Design.ground)
+        .pyroStyle()
+    }
+}
+
+private struct BirthdaySettings: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        @Bindable var c = model.celebrations
+        let date = c.birthday.date ?? YearlyDate(month: 1, day: 1), known = c.birthday.date != nil
+        Form {
+            Section {
+                Toggle("Celebrate my birthday", isOn: $c.birthday.enabled)
+                if c.birthday.enabled {
+                    TextField("What should Pyro call you?", text: $c.birthday.name, prompt: Text("Optional"))
+                    LabeledContent("Birthday") {
+                        HStack {
+                            Picker("Month", selection: Binding(get: { known ? date.month : 0 }, set: { c.birthday.date = $0 == 0 ? nil : YearlyDate(month: $0, day: date.day) })) {
+                                Text("Not set").tag(0)
+                                ForEach(1...12, id: \.self) { Text(Calendar.current.monthSymbols.count == 12 ? DateFormatter().monthSymbols[$0 - 1] : "\($0)").tag($0) }
+                            }
+                            if known {
+                                Picker("Day", selection: Binding(get: { date.day }, set: { c.birthday.date = YearlyDate(month: date.month, day: $0) })) {
+                                    ForEach(1...YearlyDate.days(in: date.month), id: \.self) { Text("\($0)").tag($0) }
+                                }
+                            }
+                        }
+                        .labelsHidden().fixedSize()
+                    }
+                }
+            } footer: {
+                note("On the day, your dragon puts on fireworks once. It waits until you are at the Mac and not in a focus session, never takes the keyboard, and lets clicks through. The date is kept on this Mac only.")
+            }
+            Section {
+                HStack { Text("See it now"); Spacer(); Button(c.playing ? "Stop" : "Play the celebration") { c.playing ? c.stop() : c.replay() } }
+            }
+        }
+        .formStyle(.grouped)
+    }
+}
+
+@MainActor private func note(_ text: String) -> some View {
+    Text(text).font(.system(size: 11.5)).foregroundStyle(Design.soft).multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
 }
 
 enum Appearance: String, CaseIterable {
@@ -30,6 +97,7 @@ enum Appearance: String, CaseIterable {
 private struct GeneralSettings: View {
     @Environment(AppModel.self) private var model
     @AppStorage(Prefs.Key.appearance) private var appearance = Appearance.dark
+    @AppStorage(Prefs.Key.lairFollowsDragon) private var follows = true
 
     var body: some View {
         Form {
@@ -39,6 +107,7 @@ private struct GeneralSettings: View {
                 }
                 .onChange(of: appearance) { _, new in new.apply() }
                 Toggle("Open Pyro at login", isOn: Binding(get: { model.permissions.opensAtLogin }, set: { model.permissions.setOpensAtLogin($0) }))
+                Toggle("Dress the app to match the dragon", isOn: $follows).onChange(of: follows) { model.applyDragon() }
                 Toggle("Show the dragon on the desktop", isOn: Binding(get: { model.companionVisible }, set: { _ in model.toggleCompanion() }))
             }
             Section {
@@ -49,7 +118,7 @@ private struct GeneralSettings: View {
                     }
                 }
             } footer: {
-                Text("Everything Pyro saves stays on this Mac. There is no account, no analytics and no tracking.").foregroundStyle(.secondary).multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
+                note("Everything Pyro saves stays on this Mac. There is no account, no analytics and no tracking.")
             }
         }
         .formStyle(.grouped)
@@ -85,12 +154,12 @@ private struct FocusSettings: View {
                 }
                 .onChange(of: reminder) { model.breaks.applyPreferences() }
             } footer: {
-                Text("Counts only time you are using the Mac, and stays quiet during focus sessions.").foregroundStyle(.secondary).multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
+                note("Counts only time you are using the Mac, and stays quiet during focus sessions.")
             }
             Section {
                 LabeledContent("History") {
                     Button("Clear…", role: .destructive) {
-                        if Dialog.confirm("Clear focus history?", "All saved sessions and your streak will be removed. This cannot be undone.", action: "Clear history", destructive: true) { model.focus.clearHistory() }
+                        if Dialog.confirm("Clear focus history?", "All saved sessions and your streak will be removed. This cannot be undone. Your dragons stay.", action: "Clear history", destructive: true) { model.dragons.clearHistory() }
                     }
                     .disabled(model.focus.records.isEmpty)
                 }
@@ -110,7 +179,7 @@ private struct ShortcutSettings: View {
                 LabeledContent("Start focus session") { ShortcutField(name: "focus.start") }
                 LabeledContent("Clean keyboard") { ShortcutField(name: "keyboard.lock") }
             } footer: {
-                Text("Click a shortcut, then press new keys. Delete removes it. The Quick actions page has a shortcut for everything else.").foregroundStyle(.secondary).multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
+                note("Click a shortcut, then press new keys. Delete removes it. The Quick actions page has a shortcut for everything else.")
             }
             Section {
                 Picker("Lock the keyboard for", selection: $lockSeconds) { ForEach([30, 60, 120, 300], id: \.self) { Text(TimeInterval($0).spoken).tag($0) } }
@@ -132,7 +201,7 @@ private struct PermissionSettings: View {
                 PermissionRow(title: "Screen Recording", why: "Needed for screenshots and for copying text off the screen.",
                               granted: model.permissions.screen) { CGRequestScreenCaptureAccess(); SystemSettings.screenRecording.open() }
             } footer: {
-                Text("All are optional. Pyro works without them and tells you what it could not see.").foregroundStyle(.secondary).multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
+                note("All are optional. Pyro works without them and tells you what it could not see.")
             }
         }
         .formStyle(.grouped)
@@ -150,11 +219,11 @@ struct PermissionRow: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                Text(why).font(.system(size: 11)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(why).font(.system(size: 11)).foregroundStyle(Design.soft).fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
             if granted {
-                Label("Allowed", systemImage: "checkmark.circle.fill").foregroundStyle(Design.teal).font(.system(size: 12))
+                Label("Allowed", systemImage: "checkmark.circle.fill").foregroundStyle(Design.good).font(.system(size: 12))
             } else {
                 Button("Allow…", action: request)
             }

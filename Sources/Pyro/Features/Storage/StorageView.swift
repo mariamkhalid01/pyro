@@ -77,12 +77,12 @@ struct StorageView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 4) {
                 ForEach(Array(storage.trail.enumerated()), id: \.element.id) { i, node in
-                    if i > 0 { Image(systemName: "chevron.right").font(.system(size: 9)).foregroundStyle(.tertiary) }
+                    if i > 0 { Image(systemName: "chevron.right").font(.system(size: 9)).foregroundStyle(Design.soft.opacity(0.7)) }
                     Button(i == 0 ? Finder.pretty(node.path) : node.name) { storage.trail = Array(storage.trail.prefix(i + 1)) }
-                        .buttonStyle(.plain).foregroundStyle(i == storage.trail.count - 1 ? .primary : .secondary).lineLimit(1)
+                        .buttonStyle(.plain).foregroundStyle(i == storage.trail.count - 1 ? .primary : Design.soft).lineLimit(1)
                 }
                 Spacer()
-                Text("\(here.bytes.bytes) in \(here.files.counted("file"))").foregroundStyle(.secondary).monospacedDigit()
+                Text("\(here.bytes.bytes) in \(here.files.counted("file"))").foregroundStyle(Design.soft).monospacedDigit()
             }
             .font(.system(size: 12, weight: .medium))
             if let o = storage.outcome, !o.failed.isEmpty { OutcomeNote(outcome: o) }
@@ -90,7 +90,7 @@ struct StorageView: View {
             list(here)
             if !report.blocked.isEmpty {
                 Text("macOS kept \(report.blocked.count.formatted()) folder\(report.blocked.count == 1 ? "" : "s") private, so the true total is higher.")
-                    .font(.system(size: 11)).foregroundStyle(.secondary).padding(.bottom, 12)
+                    .font(.system(size: 11)).foregroundStyle(Design.soft).padding(.bottom, 12)
             }
         }
         .padding(.horizontal, Design.gutter)
@@ -107,7 +107,7 @@ struct StorageView: View {
                     Spacer()
                     ShareBar(fraction: Double(node.bytes) / Double(max(1, here.bytes))).frame(width: 110)
                     Text(node.bytes.bytes).monospacedDigit().frame(width: 78, alignment: .trailing)
-                    Image(systemName: "chevron.right").font(.system(size: 10)).foregroundStyle(.tertiary).opacity(node.canOpen ? 1 : 0)
+                    Image(systemName: "chevron.right").font(.system(size: 10)).foregroundStyle(Design.soft.opacity(0.7)).opacity(node.canOpen ? 1 : 0)
                 }
                 .font(.system(size: 13))
                 .contentShape(Rectangle())
@@ -121,7 +121,7 @@ struct StorageView: View {
                 }
             }
             if here.smallBytes > 0 {
-                HStack { Text("Smaller items").foregroundStyle(.secondary); Spacer(); Text(here.smallBytes.bytes).foregroundStyle(.secondary).monospacedDigit().padding(.trailing, 20) }
+                HStack { Text("Smaller items").foregroundStyle(Design.soft); Spacer(); Text(here.smallBytes.bytes).foregroundStyle(Design.soft).monospacedDigit().padding(.trailing, 20) }
                     .font(.system(size: 13))
             }
         }
@@ -137,27 +137,12 @@ struct SpaceBar: View {
             HStack {
                 Text("\(space.available.bytes) available").font(.system(size: 13, weight: .medium))
                 Spacer()
-                Text("\(space.used.bytes) used of \(space.total.bytes)").font(.system(size: 12)).foregroundStyle(.secondary)
+                Text("\(space.used.bytes) used of \(space.total.bytes)").font(.system(size: 12)).foregroundStyle(Design.soft)
             }
             .monospacedDigit()
             ShareBar(fraction: space.usedFraction, height: 8)
         }
         .accessibilityElement(children: .combine)
-    }
-}
-
-struct ShareBar: View {
-    let fraction: Double
-    var height: CGFloat = 5
-    var body: some View {
-        GeometryReader { g in
-            ZStack(alignment: .leading) {
-                Capsule().fill(Color.primary.opacity(0.1))
-                Capsule().fill(Design.seriesA).frame(width: max(fraction > 0 ? height : 0, g.size.width * min(1, max(0, fraction))))
-            }
-        }
-        .frame(height: height)
-        .accessibilityHidden(true)
     }
 }
 
@@ -177,7 +162,7 @@ struct TreemapView: View {
                 if r.width > 2, r.height > 2 {
                     let strength = 0.16 + 0.5 * (Double(child.bytes) / max(1, biggest)).squareRoot()
                     RoundedRectangle(cornerRadius: 4)
-                        .fill(Design.seriesA.opacity(hovered == child.id ? min(1, strength + 0.15) : strength))
+                        .fill(Design.accent.opacity(hovered == child.id ? min(1, strength + 0.15) : strength))
                         .overlay(alignment: .topLeading) {
                             if r.width > 64, r.height > 34 {
                                 VStack(alignment: .leading, spacing: 1) {

@@ -68,7 +68,7 @@ struct UninstallerView: View {
     var body: some View {
         @Bindable var un = model.uninstaller
         FixedPage(title: "Uninstaller", subtitle: "Remove an app together with the files it left in your Library.") {
-            TextField("Search apps", text: $un.search).textFieldStyle(.roundedBorder).frame(width: 180)
+            TextField("Search apps", text: $un.search).field().frame(width: 180)
         } content: {
             switch un.list.state {
             case .idle, .running: ScanningState(title: "Finding your apps", detail: "") { un.list.cancel() }
@@ -81,7 +81,7 @@ struct UninstallerView: View {
                                 Image(nsImage: NSWorkspace.shared.icon(forFile: app.path)).resizable().frame(width: 26, height: 26)
                                 Text(app.name).lineLimit(1)
                                 Spacer()
-                                Text(un.sizes[app.path]?.bytes ?? "").foregroundStyle(.secondary).monospacedDigit().font(.system(size: 12))
+                                Text(un.sizes[app.path]?.bytes ?? "").foregroundStyle(Design.soft).monospacedDigit().font(.system(size: 12))
                             }
                             .tag(app.id).padding(.vertical, 2)
                         }
@@ -117,7 +117,7 @@ struct UninstallerView: View {
                 let sure = d.files.filter { $0.confidence == .certain }, maybe = d.files.filter { $0.confidence == .possible }
                 if !sure.isEmpty { Section("Its files") { ForEach(sure) { line($0.path, $0.what, $0.bytes) } } }
                 if !maybe.isEmpty { Section("Possibly related, check before selecting") { ForEach(maybe) { line($0.path, $0.what, $0.bytes) } } }
-                if d.files.isEmpty { Text("No other files found in your Library.").foregroundStyle(.secondary).font(.system(size: 12)) }
+                if d.files.isEmpty { Text("No other files found in your Library.").foregroundStyle(Design.soft).font(.system(size: 12)) }
             }
             .listStyle(.inset).scrollContentBackground(.hidden)
             ActionBar(text: "\(un.selected.count) selected, \(total.bytes)") {
@@ -132,10 +132,10 @@ struct UninstallerView: View {
             Toggle((path as NSString).lastPathComponent, isOn: Binding(get: { un.selected.contains(path) }, set: { if $0 { un.selected.insert(path) } else { un.selected.remove(path) } })).labelsHidden()
             VStack(alignment: .leading, spacing: 1) {
                 Text((path as NSString).lastPathComponent).lineLimit(1).truncationMode(.middle)
-                Text(what).font(.system(size: 11)).foregroundStyle(.secondary)
+                Text(what).font(.system(size: 11)).foregroundStyle(Design.soft)
             }
             Spacer()
-            Text(bytes.bytes).monospacedDigit().foregroundStyle(.secondary)
+            Text(bytes.bytes).monospacedDigit().foregroundStyle(Design.soft)
         }
         .font(.system(size: 13)).help(Finder.pretty(path))
         .contextMenu { Button("Show in Finder") { Finder.reveal(path) } }

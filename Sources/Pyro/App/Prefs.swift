@@ -19,6 +19,8 @@ enum Prefs {
         static let dragonSize = "dragonSize"
         static let dragonLively = "dragonLively"
         static let dragonOnTop = "dragonOnTop"
+        /// Whether the app takes on the colours of the dragon on duty.
+        static let lairFollowsDragon = "lairFollowsDragon"
         static let appearance = "appearance"
         static let onboarded = "onboarded"
     }
@@ -31,6 +33,7 @@ enum Prefs {
             Key.longBreakEvery: 4, Key.autoStartBreaks: false, Key.focusSound: true,
             Key.companionHidden: false, Key.lockSeconds: 60,
             Key.dragonName: "Pyro", Key.dragonSize: 1.0, Key.dragonLively: true, Key.dragonOnTop: true,
+            Key.lairFollowsDragon: true,
         ])
     }
 
@@ -47,6 +50,7 @@ enum Prefs {
     static var dragonEffect: DragonEffect { d.string(forKey: Key.dragonEffect).flatMap(DragonEffect.init) ?? .none }
     static var dragonSize: Double { min(2, max(0.5, d.double(forKey: Key.dragonSize))) }
     static var dragonLively: Bool { d.bool(forKey: Key.dragonLively) }
+    static var lairFollowsDragon: Bool { d.bool(forKey: Key.lairFollowsDragon) }
     static var dragonOnTop: Bool { d.bool(forKey: Key.dragonOnTop) }
     static var companionHidden: Bool {
         get { d.bool(forKey: Key.companionHidden) }

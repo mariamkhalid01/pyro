@@ -111,10 +111,10 @@ struct JunkView: View {
                     Toggle(item.name, isOn: Binding(get: { junk.selected.contains(item.id) }, set: { junk.toggle([item], on: $0) })).labelsHidden()
                     VStack(alignment: .leading, spacing: 1) {
                         Text(item.name).lineLimit(1).truncationMode(.middle)
-                        if item.inUse { Text("App is open").font(.system(size: 11)).foregroundStyle(Design.gold) }
+                        if item.inUse { Text("App is open").font(.system(size: 11)).foregroundStyle(Design.warning) }
                     }
                     Spacer()
-                    Text(item.files == 1 ? "1 file" : "\(item.files) files").foregroundStyle(.secondary)
+                    Text(item.files == 1 ? "1 file" : "\(item.files) files").foregroundStyle(Design.soft)
                     Text(item.bytes.bytes).monospacedDigit().frame(width: 76, alignment: .trailing)
                 }
                 .font(.system(size: 12))
@@ -124,15 +124,15 @@ struct JunkView: View {
         } label: {
             HStack(spacing: 12) {
                 MixedCheckbox(state: count == 0 ? .off : count == items.count ? .on : .mixed, label: kind.title) { junk.toggle(items, on: $0) }
-                Image(systemName: kind.symbol).font(.system(size: 15)).foregroundStyle(.secondary).frame(width: 22)
+                Image(systemName: kind.symbol).font(.system(size: 15)).foregroundStyle(Design.soft).frame(width: 22)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(kind.title).font(.system(size: 13, weight: .medium))
-                    Text(kind.explanation).font(.system(size: 11)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    Text(kind.explanation).font(.system(size: 11)).foregroundStyle(Design.soft).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 16)
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(items.reduce(0) { $0 + $1.bytes }.bytes).font(.system(size: 13, weight: .medium)).monospacedDigit()
-                    Text("\(items.reduce(0) { $0 + $1.files }.formatted()) files").font(.system(size: 11)).foregroundStyle(.secondary)
+                    Text("\(items.reduce(0) { $0 + $1.files }.formatted()) files").font(.system(size: 11)).foregroundStyle(Design.soft)
                 }
             }
             .padding(.vertical, 8)
@@ -193,14 +193,14 @@ struct OutcomeNote: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Label(outcome.removed.isEmpty ? "Nothing was removed" : "Cleaned \(outcome.bytes.bytes)", systemImage: outcome.removed.isEmpty ? "info.circle" : "checkmark.circle.fill")
-                    .foregroundStyle(outcome.removed.isEmpty ? Color.secondary : Design.teal)
+                    .foregroundStyle(outcome.removed.isEmpty ? Color.secondary : Design.good)
                 Spacer()
                 if outcome.removed.contains(where: { $0.trashed != nil }) { Button("Open Trash") { Finder.openTrash() }.controlSize(.small) }
             }
             if !outcome.failed.isEmpty {
                 DisclosureGroup("\(outcome.failed.count) could not be removed", isExpanded: $showing) {
                     ForEach(outcome.failed, id: \.self) { f in
-                        Text("\(Finder.pretty(f.path)): \(f.reason)").foregroundStyle(.secondary).textSelection(.enabled)
+                        Text("\(Finder.pretty(f.path)): \(f.reason)").foregroundStyle(Design.soft).textSelection(.enabled)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
@@ -218,11 +218,11 @@ struct BlockedNote: View {
     let paths: [String]
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: "lock").foregroundStyle(Design.gold)
+            Image(systemName: "lock").foregroundStyle(Design.warning)
             VStack(alignment: .leading, spacing: 2) {
                 Text("macOS kept \(paths.count) folder\(paths.count == 1 ? "" : "s") private").font(.system(size: 13, weight: .medium))
                 Text(paths.prefix(3).map(Finder.pretty).joined(separator: ", ") + (paths.count > 3 ? " and more" : "") + ". Turn on Full Disk Access for Pyro to include them, then reopen Pyro.")
-                    .font(.system(size: 11)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    .font(.system(size: 11)).foregroundStyle(Design.soft).fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
             Button("Open Settings") { SystemSettings.fullDisk.open() }.controlSize(.small)

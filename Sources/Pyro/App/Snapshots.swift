@@ -38,7 +38,7 @@ enum Snapshots {
             if !samples.isEmpty { model.images.start() }
             for section in AppSection.allCases where only?.contains(section.rawValue) ?? true {
                 model.section = section
-                try? await Task.sleep(for: .milliseconds(section == .monitor ? 12_000 : section == .home ? 1_600 : 700))
+                try? await Task.sleep(for: .milliseconds(section == .monitor ? 9_000 : section == .home ? 2_600 : 600))
                 if let view = windows.mainWindow?.contentView?.superview { write(view, to: out.appendingPathComponent(section.rawValue + ".png")) }
             }
             for (name, view) in extras(model) {
@@ -57,8 +57,10 @@ enum Snapshots {
     }
 
     private static func extras(_ model: AppModel) -> [(String, AnyView)] {
-        func wrap(_ v: some View) -> AnyView { AnyView(v.environment(model).background(Color(nsColor: .windowBackgroundColor))) }
-        return [("x-palette", wrap(PaletteView())), ("x-settings", wrap(SettingsView())), ("x-onboarding", wrap(OnboardingView {})), ("x-quickpanel", wrap(QuickPanel {}))]
+        func wrap(_ v: some View) -> AnyView { AnyView(v.environment(model).environment(\.colorScheme, ProcessInfo.processInfo.environment["PYRO_LIGHT"] == nil ? .dark : .light)) }
+        let day = Celebration(id: "birthday", title: "Happy birthday, Alex!", message: BirthdayPlan().celebration.message)
+        return [("x-palette", wrap(PaletteView())), ("x-settings", wrap(SettingsView())), ("x-birthday", wrap(SettingsView(tab: .birthday))), ("x-onboarding", wrap(OnboardingView {})),
+                ("x-quickpanel", wrap(QuickPanel {})), ("x-celebration", wrap(CelebrationCard(celebration: day, look: Prefs.dragonLook) {}))]
     }
 
     private static func write(_ view: NSView, to url: URL) {

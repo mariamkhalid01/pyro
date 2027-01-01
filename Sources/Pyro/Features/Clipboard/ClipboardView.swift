@@ -9,7 +9,7 @@ struct ClipboardView: View {
         @Bindable var board = model.clipboard
         FixedPage(title: "Clipboard", subtitle: "Text you copied recently. It never leaves this Mac.") {
             if board.enabled {
-                TextField("Search", text: $search).textFieldStyle(.roundedBorder).frame(width: 180)
+                TextField("Search", text: $search).field().frame(width: 180)
                 Menu {
                     Toggle("Keep after Pyro quits", isOn: $board.remembers)
                     Button("Clear unpinned", role: .destructive) { board.clear() }
@@ -31,10 +31,10 @@ struct ClipboardView: View {
                         HStack(alignment: .top, spacing: 12) {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(e.text.trimmingCharacters(in: .whitespacesAndNewlines)).lineLimit(3).font(.system(size: 13))
-                                Text([e.source, e.date.formatted(.relative(presentation: .named))].compactMap { $0 }.joined(separator: " · ")).font(.system(size: 11)).foregroundStyle(.secondary)
+                                Text([e.source, e.date.formatted(.relative(presentation: .named))].compactMap { $0 }.joined(separator: " · ")).font(.system(size: 11)).foregroundStyle(Design.soft)
                             }
                             Spacer()
-                            Button { board.togglePin(e.id) } label: { Image(systemName: e.pinned ? "pin.fill" : "pin") }.buttonStyle(.borderless).foregroundStyle(e.pinned ? Design.ember : .secondary).help(e.pinned ? "Unpin" : "Pin").accessibilityLabel(e.pinned ? "Unpin" : "Pin")
+                            Button { board.togglePin(e.id) } label: { Image(systemName: e.pinned ? "pin.fill" : "pin") }.buttonStyle(.borderless).foregroundStyle(e.pinned ? Design.accent : Design.soft).help(e.pinned ? "Unpin" : "Pin").accessibilityLabel(e.pinned ? "Unpin" : "Pin")
                             Button("Copy") { board.copy(e.text) }.controlSize(.small)
                         }
                         .padding(.vertical, 5)
@@ -42,7 +42,7 @@ struct ClipboardView: View {
                     }
                     .listStyle(.inset).scrollContentBackground(.hidden).padding(.horizontal, Design.gutter - 16)
                 }
-                Text("Press \(model.hotKeys.combos["clipboard"]?.text ?? "the clipboard shortcut") in any app to search this list.").font(.system(size: 12)).foregroundStyle(.secondary).padding(.vertical, 12)
+                Text("Press \(model.hotKeys.combos["clipboard"]?.text ?? "the clipboard shortcut") in any app to search this list.").font(.system(size: 12)).foregroundStyle(Design.soft).padding(.vertical, 12)
             }
         }
     }

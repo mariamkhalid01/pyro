@@ -108,12 +108,12 @@ struct ShortcutField: View {
     var body: some View {
         HStack(spacing: 6) {
             if model.hotKeys.unavailable.contains(name) {
-                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Design.gold).help("Another app is using this shortcut.")
+                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Design.warning).help("Another app is using this shortcut.")
             }
             Button { recording ? stop() : start() } label: {
                 Text(recording ? "Press keys" : model.hotKeys.combos[name]?.text ?? "Add shortcut")
                     .font(.system(size: 12, weight: .medium)).frame(minWidth: 76)
-                    .foregroundStyle(model.hotKeys.combos[name] == nil && !recording ? .secondary : .primary)
+                    .foregroundStyle(model.hotKeys.combos[name] == nil && !recording ? Design.soft : Design.text)
             }
             .controlSize(.small)
         }

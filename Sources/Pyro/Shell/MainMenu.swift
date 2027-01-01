@@ -26,10 +26,17 @@ enum MainMenu {
         attach(edit, "Edit", to: bar)
 
         let go = NSMenu(title: "Go")
-        for (index, section) in AppSection.groups.flatMap(\.1).enumerated() {
-            go.add(section.title, symbol: section.symbol, key: index < 9 ? "\(index + 1)" : "") { model.show(section) }
+        for (index, hub) in Hub.allCases.enumerated() {
+            go.add(hub.title, symbol: hub.symbol, key: "\(index + 1)") { model.open(hub); model.openWindow?() }
+        }
+        for hub in Hub.allCases where hub.sections.count > 1 {
+            go.addItem(.separator())
+            for s in hub.sections { go.add(s.title, symbol: s.symbol) { model.show(s) } }
         }
         attach(go, "Go", to: bar)
+
+        go.addItem(.separator())
+        go.add("Command Bar", symbol: "command", key: "k") { model.palette.show(.everything) }
 
         let window = NSMenu(title: "Window")
         window.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")

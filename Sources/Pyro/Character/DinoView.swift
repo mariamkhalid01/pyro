@@ -11,11 +11,13 @@ final class DinoView: NSView {
     private let effects = CAEmitterLayer()
     private var currentArt: String?
     private var mood: Mood = .idle
-    private var active = false
+    private(set) var isActive = false
     private var timer: Timer?
     private var gestureTimer: Timer?
 
     var guarding = false { didSet { schedule(); updatePose() } }
+    /// Holds one picture, for dragons drawn inside a window.
+    var fixedPose: String? { didSet { if fixedPose != oldValue { schedule(); updatePose() } } }
     var sessionPose: SessionPose? { didSet { schedule(); updatePose() } }
     var look: DragonLook = .ember { didSet { if look != oldValue { updatePose() } } }
     var effect: DragonEffect = .none { didSet { if effect != oldValue { updateEffect() } } }
@@ -25,6 +27,7 @@ final class DinoView: NSView {
     private var still: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion || !lively }
 
     private var pose: String {
+        if let fixedPose { return fixedPose }
         if mood == .celebrating { return "fire" }
         if isNapping || sessionPose == .resting { return "sleeping" }
         return sessionPose == .reading ? "reading" : "idle"
@@ -63,16 +66,16 @@ final class DinoView: NSView {
     }
 
     func setActive(_ value: Bool) {
-        active = value
-        if !active { sprite.removeAllAnimations() }
+        isActive = value
+        if !isActive { sprite.removeAllAnimations() }
         schedule(); updatePose(); updateEffect()
     }
 
     func react(_ value: Mood) {
-        guard active || value == .idle else { return }
+        guard isActive || value == .idle else { return }
         mood = value
         schedule(); updatePose()
-        guard !still, active else { return }
+        guard !still, isActive else { return }
         switch value {
         case .happy: bounce(times: 2, height: 9)
         case .celebrating: bounce(times: 3, height: 7); burst()
@@ -87,7 +90,7 @@ final class DinoView: NSView {
     private func updatePose() {
         let art = pose + "/" + look.rawValue
         guard art != currentArt else { return }
-        if active, currentArt != nil {
+        if isActive, currentArt != nil {
             let fade = CATransition(); fade.type = .fade; fade.duration = 0.3
             sprite.add(fade, forKey: "pose")
         }
@@ -101,14 +104,14 @@ final class DinoView: NSView {
     private func schedule() {
         timer?.invalidate(); timer = nil
         defer { scheduleGesture() }
-        guard active, !guarding, !isNapping else { return }
+        guard isActive, !guarding, !isNapping else { return }
         let wait: TimeInterval
         switch mood {
         case .celebrating: wait = 2.6
         case .happy: wait = 1.2
         case .walking: return
         default:
-            if sessionPose != nil { return }
+            if sessionPose != nil || fixedPose != nil { return }
             wait = 90
         }
         let short = mood != .idle
@@ -122,7 +125,7 @@ final class DinoView: NSView {
 
     private func scheduleGesture() {
         gestureTimer?.invalidate(); gestureTimer = nil
-        guard active, !still else { return }
+        guard isActive, !still else { return }
         let t = Timer(timeInterval: .random(in: 7...15), repeats: false) { [weak self] _ in MainActor.assumeIsolated { self?.gesture() } }
         t.tolerance = 3
         gestureTimer = t
@@ -131,15 +134,26 @@ final class DinoView: NSView {
 
     private func gesture() {
         if mood == .idle || isNapping {
-            let calm = isNapping || sessionPose != nil || guarding
+            let calm = isNapping || sessionPose != nil || guarding || (fixedPose ?? "idle") != "idle"
             switch calm ? 0 : Int.random(in: 0...4) {
             case 0, 1: breathe()
-            case 2: bounce(times: 1, height: 5)
-            case 3: wobble()
-            default: glance()
+            case 2: glance()
+            default: signature()
             }
         }
         scheduleGesture()
+    }
+
+    /// The thing only this dragon does.
+    private func signature() {
+        switch look {
+        case .ember: bounce(times: 2, height: 8)
+        case .moss: play("transform.rotation.z", [0, 0.045, 0, -0.045, 0], seconds: 4.2)
+        case .frost: play("transform.translation.x", [0, 1.5, -1.5, 1.5, -1.5, 0], seconds: 0.28, repeats: 3)
+        case .amethyst: play("transform.translation.y", [0, 9, 7, 10, 8, 0], seconds: 4.5)
+        case .gold: play("transform.scale", [1, 1.06, 1.06, 1], seconds: 1.6); sparkle()
+        case .shadow: play("opacity", [1, 0.12, 0.12, 1], seconds: 3.2)
+        }
     }
 
     private func play(_ keyPath: String, _ values: [Any], seconds: Double, repeats: Float = 1) {
@@ -161,52 +175,27 @@ final class DinoView: NSView {
 
     // MARK: Particles
 
-    private static func dot(_ size: CGFloat, star: Bool = false) -> CGImage? {
-        let image = NSImage(size: NSSize(width: size, height: size), flipped: false) { r in
-            NSColor.white.setFill()
-            if star {
-                let p = NSBezierPath()
-                for i in 0..<8 {
-                    let a = Double(i) * .pi / 4, d = i % 2 == 0 ? size / 2 : size / 7
-                    let at = NSPoint(x: r.midX + cos(a) * d, y: r.midY + sin(a) * d)
-                    i == 0 ? p.move(to: at) : p.line(to: at)
-                }
-                p.close(); p.fill()
-            } else { NSBezierPath(ovalIn: r).fill() }
-            return true
-        }
-        return DragonArt.bitmap(image)
-    }
-
-    private func cell(_ color: NSColor, star: Bool = false, up: Bool = true, speed: CGFloat, life: Float, rate: Float) -> CAEmitterCell {
-        let c = CAEmitterCell()
-        c.contents = Self.dot(star ? 12 : 6, star: star)
-        c.color = color.cgColor
-        c.birthRate = rate; c.lifetime = life; c.lifetimeRange = life * 0.3
-        c.velocity = speed; c.velocityRange = speed * 0.5
-        c.emissionLongitude = up ? .pi / 2 : -.pi / 2
-        c.emissionRange = 0.5
-        c.scale = 0.5; c.scaleRange = 0.3; c.scaleSpeed = -0.1
-        c.alphaSpeed = -1 / life
-        return c
-    }
-
     private func updateEffect() {
         needsLayout = true
-        guard active, !still, effect != .none else { effects.birthRate = 0; return }
+        guard isActive, !still, effect != .none else { effects.birthRate = 0; return }
         switch effect {
         case .none: break
-        case .embers: effects.emitterCells = [cell(PyroTheme.ember, speed: 24, life: 2.4, rate: 3), cell(PyroTheme.gold, speed: 18, life: 2, rate: 2)]
-        case .snow: effects.emitterCells = [cell(.white, up: false, speed: 22, life: 3.4, rate: 4)]
-        case .stars: effects.emitterCells = [cell(PyroTheme.gold, star: true, speed: 9, life: 2.6, rate: 2)]
+        case .embers: effects.emitterCells = [Spark.cell(.dot, fire, speed: 24, life: 2.4, rate: 4), Spark.cell(.dot, .white, speed: 18, life: 1.6, rate: 1, scale: 0.15)]
+        case .snow: effects.emitterCells = [Spark.cell(.flake, .white, speed: 22, life: 3.4, rate: 4, up: false)]
+        case .stars: effects.emitterCells = [Spark.cell(.star, NSColor(hex: 0xFFD84A), speed: 9, life: 2.6, rate: 2, scale: 0.4)]
         }
         effects.birthRate = 1
     }
 
-    private func burst() {
-        effects.emitterCells = [cell(PyroTheme.ember, speed: 70, life: 1.3, rate: 40), cell(PyroTheme.gold, star: true, speed: 60, life: 1.4, rate: 18)]
+    private var fire: NSColor { LairColours.of(look).flame }
+
+    private func burst(_ strength: Float = 1) {
+        effects.emitterCells = [Spark.cell(.dot, fire, speed: 70, life: 1.3, rate: 40 * strength), Spark.cell(Spark.shape(look), fire.mixed(0.4, with: .white), speed: 60, life: 1.4, rate: 18 * strength, scale: 0.4)]
         effects.birthRate = 1
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { [weak self] in self?.effects.birthRate = 0 }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.9 * Double(strength)) { [weak self] in self?.effects.birthRate = 0 }
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.4) { [weak self] in self?.updateEffect() }
     }
+
+    /// A small puff of sparks.
+    func sparkle() { if isActive, !still { burst(0.4) } }
 }

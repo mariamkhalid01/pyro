@@ -48,7 +48,7 @@ struct RenameView: View {
 
     var body: some View {
         @Bindable var m = model.rename
-        FixedPage(title: "Rename files", subtitle: "Change many names at once. You see every new name before anything happens.") {
+        FixedPage(title: "Rename files", subtitle: "See every new name before anything changes.") {
             if !m.paths.isEmpty {
                 Button("Clear") { m.clear() }
                 Button("Add files…") { m.add(chooseFiles()) }
@@ -62,13 +62,13 @@ struct RenameView: View {
                 }
             } else {
                 VStack(spacing: 12) {
-                    Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 12, verticalSpacing: 10) {
+                    Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 10) {
                         GridRow {
-                            TextField("Find", text: $m.rule.find); TextField("Replace with", text: $m.rule.replace)
+                            TextField("Find", text: $m.rule.find).field(); TextField("Replace with", text: $m.rule.replace).field()
                             Toggle("Use patterns", isOn: $m.rule.usesPattern).help("Treats Find as a regular expression. $1 inserts the first group.")
                         }
                         GridRow {
-                            TextField("Add before", text: $m.rule.prefix); TextField("Add after", text: $m.rule.suffix)
+                            TextField("Add before", text: $m.rule.prefix).field(); TextField("Add after", text: $m.rule.suffix).field()
                             Picker("Capitals", selection: $m.rule.letterCase) { ForEach(RenameRule.Case.allCases, id: \.self) { Text($0.rawValue).tag($0) } }.fixedSize()
                         }
                         GridRow {
@@ -76,15 +76,15 @@ struct RenameView: View {
                             Stepper("Starting at \(m.rule.firstNumber)", value: $m.rule.firstNumber, in: 0...99_999).disabled(!m.rule.numbered)
                         }
                     }
-                    .textFieldStyle(.roundedBorder).font(.system(size: 13)).padding(.horizontal, Design.gutter)
-                    if let p = m.plan.problem { Label(p, systemImage: "exclamationmark.triangle").foregroundStyle(Design.gold) }
+                    .font(.system(size: 13)).padding(.horizontal, Design.gutter)
+                    if let p = m.plan.problem { Label(p, systemImage: "exclamationmark.triangle").foregroundStyle(Design.warning) }
                     List(m.plan.entries) { e in
                         HStack(spacing: 12) {
-                            Text(e.oldName).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle).frame(maxWidth: .infinity, alignment: .leading)
-                            Image(systemName: "arrow.right").foregroundStyle(.tertiary).accessibilityLabel("becomes")
+                            Text(e.oldName).foregroundStyle(Design.soft).lineLimit(1).truncationMode(.middle).frame(maxWidth: .infinity, alignment: .leading)
+                            Image(systemName: "arrow.right").foregroundStyle(Design.soft.opacity(0.7)).accessibilityLabel("becomes")
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(e.newName).fontWeight(e.changes ? .medium : .regular).foregroundStyle(e.changes ? .primary : .secondary).lineLimit(1).truncationMode(.middle)
-                                if let p = e.problem { Label(p, systemImage: "exclamationmark.triangle.fill").font(.system(size: 11)).foregroundStyle(Design.gold) }
+                                Text(e.newName).fontWeight(e.changes ? .medium : .regular).foregroundStyle(e.changes ? Design.text : Design.soft).lineLimit(1).truncationMode(.middle)
+                                if let p = e.problem { Label(p, systemImage: "exclamationmark.triangle.fill").font(.system(size: 11)).foregroundStyle(Design.warning) }
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                         }

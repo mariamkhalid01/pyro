@@ -26,7 +26,7 @@ struct StartupView: View {
             Button("Refresh") { startup.load() }
         } content: {
             RowGroup(title: "Apps that open at login", footnote: "macOS does not let one app list or change another app's login item, so those are managed in System Settings.") {
-                Row(symbol: "flame", tint: Design.ember, title: "Pyro") {
+                Row(symbol: "flame", tint: Design.accent, title: "Pyro") {
                     Toggle("Open Pyro at login", isOn: Binding(get: { model.permissions.opensAtLogin }, set: { model.permissions.setOpensAtLogin($0) })).toggleStyle(.switch).labelsHidden()
                 }
                 Row(symbol: "gearshape", title: "Every other app", last: true) { Button("Open Login Items") { SystemSettings.loginItems.open() } }
@@ -45,13 +45,13 @@ struct StartupView: View {
         } else {
             RowGroup(title: title, footnote: note) {
                 ForEach(items) { item in
-                    Row(symbol: item.broken ? "exclamationmark.triangle" : "gearshape.2", tint: item.broken ? Design.gold : .secondary,
+                    Row(symbol: item.broken ? "exclamationmark.triangle" : "gearshape.2", tint: item.broken ? Design.warning : Design.soft,
                         title: item.label, detail: detail(item), last: item.id == items.last?.id) {
                         if model.startup.busy == item.id { ProgressView().controlSize(.small) }
                         if item.canToggle {
                             Toggle(item.label, isOn: Binding(get: { item.enabled }, set: { on in Task { await model.startup.set(item, on) } })).toggleStyle(.switch).labelsHidden()
                         } else {
-                            Text(item.enabled ? "On" : "Off").font(.system(size: 12)).foregroundStyle(.secondary)
+                            Text(item.enabled ? "On" : "Off").font(.system(size: 12)).foregroundStyle(Design.soft)
                         }
                     }
                     .contextMenu { Button("Show in Finder") { Finder.reveal(item.path) } }

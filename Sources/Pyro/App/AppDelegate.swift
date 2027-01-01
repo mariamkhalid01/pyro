@@ -10,6 +10,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         Prefs.registerDefaults()
         (UserDefaults.standard.string(forKey: Prefs.Key.appearance).flatMap(Appearance.init) ?? .dark).apply()
+        Lair.shared.refresh()
         model = AppModel()
         windows = Windows(model: model)
         model.openWindow = { [unowned self] in windows.showMain() }
@@ -26,6 +27,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.automations.activate()
         model.companion.launch()
         model.breaks.applyPreferences()
+        model.celebrations.activate()
         if UserDefaults.standard.bool(forKey: Prefs.Key.onboarded) {
             NSApp.setActivationPolicy(.accessory)
         } else {
@@ -47,12 +49,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillTerminate(_ notification: Notification) {
         model.lock.onChange = nil; model.lock.stop()
         model.keepAwake.stop()
+        model.celebrations.stop()
         model.focus.onChange = nil
         model.focus.suspendForQuit()
         model.companion.shutDown()
     }
 
-    @objc private func displaysChanged() { model.lock.stop(); model.companion.displaysChanged() }
+    @objc private func displaysChanged() { model.lock.stop(); model.celebrations.stop(); model.companion.displaysChanged() }
     @objc private func willSleep() { model.lock.stop(); model.companion.systemWillSleep() }
-    @objc private func didWake() { model.companion.systemDidWake(); model.focus.tick(); model.automations.check() }
+    @objc private func didWake() { model.companion.systemDidWake(); model.focus.tick(); model.automations.check(); model.celebrations.check() }
 }

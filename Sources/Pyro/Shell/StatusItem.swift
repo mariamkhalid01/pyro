@@ -80,9 +80,9 @@ struct QuickPanel: View {
             if model.focus.isActive {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(model.focus.label.isEmpty ? model.focus.phase.title : model.focus.label)
-                        .font(.system(size: 12, weight: .medium)).foregroundStyle(.secondary)
-                    Text(model.focus.display).font(.system(size: 38, weight: .light)).monospacedDigit()
-                    ProgressView(value: 1 - model.focus.fractionRemaining).tint(Design.ember)
+                        .font(.system(size: 12, weight: .medium)).foregroundStyle(Design.soft)
+                    Text(model.focus.display).font(.system(size: 38, weight: .semibold)).monospacedDigit()
+                    ShareBar(fraction: 1 - model.focus.fractionRemaining, height: 6)
                     HStack {
                         Button(model.focus.isPaused ? "Resume" : "Pause") { model.focus.togglePause() }
                         Button("End") { model.focus.cancel() }
@@ -91,16 +91,17 @@ struct QuickPanel: View {
                     }
                 }
             } else {
-                HStack {
+                HStack(spacing: 10) {
+                    DragonImage(name: "idle").frame(width: 52, height: 44).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Ready to focus").font(.system(size: 14, weight: .semibold))
-                        Text("\(model.focus.completedToday) finished today").font(.system(size: 12)).foregroundStyle(.secondary)
+                        Text("Ready to focus").font(.system(size: 14, weight: .semibold)).fixedSize()
+                        Text("\(model.focus.completedToday) finished today").fixedSize().font(.system(size: 12)).foregroundStyle(Design.soft)
                     }
                     Spacer()
-                    Button("Start \(Prefs.focusMinutes) min") { model.startFocus(.focus); close() }.buttonStyle(.ember)
+                    Button("\(Prefs.focusMinutes) min") { model.startFocus(.focus); close() }.buttonStyle(.ember)
                 }
             }
-            Divider()
+            Rectangle().fill(Design.hairline).frame(height: 1)
             VStack(spacing: 2) {
                 item("Open Pyro", "macwindow") { model.openWindow?() }
                 item("Command bar", "command") { model.palette.show(.everything) }
@@ -110,12 +111,12 @@ struct QuickPanel: View {
                 item("Settings", "gearshape") { model.openSettings?() }
             }
         }
-        .padding(16).frame(width: 290).tint(Design.ember)
+        .padding(16).frame(width: 300).background(Design.deep).pyroStyle()
     }
 
     private func item(_ title: String, _ symbol: String, run: @escaping () -> Void) -> some View {
         HoverRow { close(); run() } label: {
-            Image(systemName: symbol).frame(width: 20).foregroundStyle(.secondary)
+            Image(systemName: symbol).frame(width: 20).foregroundStyle(Design.soft)
             Text(title)
             Spacer()
         }
@@ -132,7 +133,7 @@ struct HoverRow<Label: View>: View {
             HStack(spacing: 8) { label }
                 .font(.system(size: 13))
                 .padding(.horizontal, 8).padding(.vertical, 6)
-                .background(hovering ? Color.primary.opacity(0.08) : .clear, in: RoundedRectangle(cornerRadius: 6))
+                .background(hovering ? Design.text.opacity(0.1) : .clear, in: RoundedRectangle(cornerRadius: 6))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

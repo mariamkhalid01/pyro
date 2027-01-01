@@ -30,7 +30,7 @@ struct AutomationsView: View {
             if !auto.routines.isEmpty {
                 RowGroup(title: "Your routines", footnote: "Schedules run while Pyro is open. If the Mac was asleep, a routine still runs if it is less than half an hour late.") {
                     ForEach(auto.routines) { r in
-                        Row(symbol: auto.running == r.id ? "play.circle.fill" : "bolt.circle", tint: auto.running == r.id ? Design.ember : .secondary, title: r.name, detail: detail(r), last: r.id == auto.routines.last?.id) {
+                        Row(symbol: auto.running == r.id ? "play.circle.fill" : "bolt.circle", tint: auto.running == r.id ? Design.accent : Design.soft, title: r.name, detail: detail(r), last: r.id == auto.routines.last?.id) {
                             ShortcutField(name: Automations.hotKey(r))
                             if auto.running == r.id { Button("Stop") { auto.stop() }.controlSize(.small) } else { Button("Run") { auto.run(r) }.controlSize(.small) }
                             Button("Edit") { editing = r }.controlSize(.small)
@@ -117,7 +117,7 @@ private struct RoutineEditor: View {
             .formStyle(.grouped)
             HStack {
                 if exists { Button("Delete", role: .destructive) { model.automations.remove(routine); dismiss() } }
-                Text(draft.problem ?? "").font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(2)
+                Text(draft.problem ?? "").font(.system(size: 12)).foregroundStyle(Design.soft).lineLimit(2)
                 Spacer()
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
                 Button("Save") { if model.automations.confirmCleaning(draft) { model.automations.save(draft); dismiss() } }
@@ -125,7 +125,7 @@ private struct RoutineEditor: View {
             }
             .padding(16)
         }
-        .frame(width: 580, height: 520).tint(Design.ember)
+        .frame(width: 580, height: 520).pyroStyle()
         .onAppear { model.automations.loadShortcuts() }
     }
 
@@ -150,7 +150,7 @@ private struct StepEditor: View {
         switch step {
         case .open(let path):
             LabeledContent("Open") {
-                Text(path.isEmpty ? "Nothing chosen" : (path as NSString).lastPathComponent).foregroundStyle(.secondary).lineLimit(1)
+                Text(path.isEmpty ? "Nothing chosen" : (path as NSString).lastPathComponent).foregroundStyle(Design.soft).lineLimit(1)
                 Button("Choose…") {
                     let p = NSOpenPanel(); p.canChooseDirectories = true; p.directoryURL = URL(fileURLWithPath: "/Applications")
                     if p.runModal() == .OK, let u = p.url { step = .open(path: u.path) }
