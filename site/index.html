@@ -30,7 +30,7 @@
     <a href="#safety">Safety</a>
     <a href="#faq">Questions</a>
     <a href="https://github.com/mariamkhalid01/pyro">GitHub</a>
-    <a class="go" href="#get">Download</a>
+    <a class="go" href="#get" data-install>Install</a>
   </nav>
 </header>
 
@@ -39,7 +39,7 @@
     <div class="pitch">
       <h1>Your Mac’s best tools are all over the place. I sent a dragon to fetch them.</h1>
       <p>Pyro is a free Mac app that puts a focus timer, a careful cleaner, window snapping and fifteen more tools in one hoard. The dragon comes with it.</p>
-      <a class="button" href="#get">Download Pyro</a>
+      <a class="button" href="#get" data-install>Install Pyro</a>
       <p class="fine">Free, for macOS 14 or later<span data-version></span></p>
     </div>
     <div class="hoard" aria-hidden="true">
@@ -134,30 +134,23 @@
     <div>
       <h2>Bring one home</h2>
       <p>Pyro is free for anything noncommercial. It runs on Apple silicon and Intel Macs with macOS 14 or later.</p>
-      <a class="button" id="download" href="https://github.com/mariamkhalid01/pyro/releases">See releases on GitHub</a>
-      <p class="fine" id="release">Each release has a disk image, its checksum and a list of what changed.</p>
+      <a class="button" href="https://github.com/mariamkhalid01/pyro/releases" data-install>Install Pyro</a>
+      <p class="fine" id="release">The button gets the newest disk image from GitHub.</p>
     </div>
-    <ol class="steps">
-      <li><b>Open the disk image</b> and drag Pyro onto Applications.</li>
-      <li><b>Open Pyro.</b> macOS will say it can’t check it for malicious software. That’s because this copy isn’t notarized: it needs a paid Apple developer account, and this is a free project.</li>
-      <li><b>Allow it once.</b> Close the message, then go to System Settings, Privacy &amp; Security, and press Open Anyway beside Pyro. On macOS 14 you can Control-click the app and choose Open instead.</li>
-    </ol>
+    <img data-pose="reading" src="img/reading-ember.webp" alt="The dragon reading while it waits" width="640" height="387" loading="lazy">
   </section>
 
   <section class="faq" id="faq">
     <h2>Questions</h2>
     <div>
-      <details><summary>Should I trust an app that isn’t notarized?</summary><p>Be careful with any of them, this one included. Notarizing means Apple has scanned a copy for known malware, and Pyro hasn’t been through that. You can read the code, compare the download’s checksum with the one on the release page, or build it yourself.</p></details>
-      <details><summary>Will the cleaner break something?</summary><p>It only offers files that apps can make again, and it explains each kind. They go to the Trash, so you can put them back from Cleanup history until you empty it. The first launch of an app after clearing its cache may be slower.</p></details>
-      <details><summary>Moving windows or pasting a snippet does nothing</summary><p>Those need Accessibility access. Open Pyro’s Settings and choose Access. If Pyro is already ticked in System Settings but still can’t, remove it from that list and add it again. That can happen after an update.</p></details>
-      <details><summary>Where did the dragon go?</summary><p>Click the flame in the menu bar and choose Show the dragon. If the menu bar is full, open Pyro again from Applications.</p></details>
-      <details><summary>Does it slow my Mac down?</summary><p>It’s built to sit still. The dragon makes one short movement every ten seconds or so, and the monitor only measures while you’re looking at it. You can turn the small movements off.</p></details>
-      <details><summary>How do I remove it?</summary><p>Quit Pyro and move it to the Trash. To remove its data too, delete the Pyro folder in Library, Application Support in your home folder.</p></details>
-      <details><summary>Can I build it myself?</summary><p>Yes. With Apple’s command line tools installed, run this in Terminal:</p>
-        <pre id="commands"><code>git clone https://github.com/mariamkhalid01/pyro.git
-cd pyro
-bash run-pyro.sh</code></pre>
-        <button type="button" id="copy">Copy commands</button></details>
+      <details id="after" open><summary>What should I expect after installing?</summary>
+        <ol class="steps">
+          <li><b>A disk image in your Downloads.</b> Open it and drag Pyro onto Applications.</li>
+          <li><b>A warning, once.</b> The first time you open Pyro, macOS says it can’t check it for malicious software. Close the message, go to System Settings, Privacy &amp; Security, and press Open Anyway beside Pyro. On macOS 14 you can Control-click the app and choose Open instead.</li>
+          <li><b>A dragon.</b> It lands on your desktop, a flame appears in the menu bar, and a short welcome shows you around. You can skip the permissions and turn them on later.</li>
+        </ol></details>
+      <details><summary>Why does macOS warn me, and is it safe?</summary><p>Apple only vouches for apps whose makers pay for a developer account and send each version in for a malware scan. Pyro is a free project and hasn’t done that, so be as careful as you would with any app like it. You can read all the code on GitHub, and compare your download with the checksum on the release page.</p></details>
+      <details><summary>How do I remove it?</summary><p>Quit Pyro from the flame in the menu bar and move it from Applications to the Trash. To remove its data too, delete the Pyro folder in Library, Application Support in your home folder.</p></details>
     </div>
   </section>
 </main>

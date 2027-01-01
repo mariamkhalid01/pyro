@@ -283,15 +283,24 @@ const moving = document.documentElement.classList.contains("moving");
 }
 
 // The newest release, straight from GitHub, so the page never promises a version that is not there.
-fetch("https://api.github.com/repos/mariamkhalid01/pyro/releases/latest").then(r => r.ok ? r.json() : null).then(release => {
+fetch("https://api.github.com/repos/mariamkhalid01/pyro/releases/latest").then(r => {
+  if (r.status === 404) $("release").textContent = "The first version isn’t out yet. It will appear here as soon as it is.";
+  return r.ok ? r.json() : null;
+}).then(release => {
   const dmg = release?.assets.find(a => a.name.endsWith(".dmg"));
   if (!dmg) return;
   const version = release.tag_name.replace(/^v/, "");
   const when = new Date(release.published_at).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
-  $("download").href = dmg.browser_download_url;
-  $("download").textContent = `Download Pyro ${version}`;
+  // One press downloads the disk image, then the page shows what to do with it.
+  for (const button of document.querySelectorAll("[data-install]")) {
+    button.href = dmg.browser_download_url;
+    button.addEventListener("click", () => {
+      $("after").open = true;
+      $("after").scrollIntoView({ behavior: moving ? "smooth" : "auto", block: "center" });
+    });
+  }
   const notes = document.createElement("a"); notes.href = release.html_url; notes.textContent = "What changed";
-  $("release").replaceChildren(`${(dmg.size / 1e6).toFixed(1)} MB disk image, released ${when}. `, notes);
+  $("release").replaceChildren(`${(dmg.size / 1e6).toFixed(1)} MB, version ${version}, released ${when}. `, notes);
   document.querySelector("[data-version]").textContent = `. Version ${version}`;
 }).catch(() => {});
 
@@ -307,10 +316,3 @@ if (moving && "IntersectionObserver" in window) {
     fire.classList.remove("held");
   }, { threshold: .6 }).observe(fire);
 }
-
-$("copy").addEventListener("click", async e => {
-  const b = e.currentTarget;
-  try { await navigator.clipboard.writeText($("commands").textContent); b.textContent = "Copied"; }
-  catch { getSelection().selectAllChildren($("commands")); b.textContent = "Selected, now press ⌘C"; }
-  setTimeout(() => b.textContent = "Copy commands", 2500);
-});
