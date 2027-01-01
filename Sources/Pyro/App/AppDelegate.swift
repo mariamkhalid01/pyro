@@ -25,6 +25,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.hotKeys.activate()
         model.automations.activate()
         model.companion.launch()
+        model.breaks.applyPreferences()
         if UserDefaults.standard.bool(forKey: Prefs.Key.onboarded) {
             NSApp.setActivationPolicy(.accessory)
         } else {

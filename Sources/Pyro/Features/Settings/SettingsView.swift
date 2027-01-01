@@ -63,6 +63,7 @@ private struct FocusSettings: View {
     @AppStorage(Prefs.Key.longBreakEvery) private var every = 4
     @AppStorage(Prefs.Key.autoStartBreaks) private var autoBreaks = false
     @AppStorage(Prefs.Key.focusSound) private var sound = true
+    @AppStorage(Prefs.Key.breakReminderMinutes) private var reminder = 0
 
     var body: some View {
         Form {
@@ -75,6 +76,15 @@ private struct FocusSettings: View {
             Section {
                 Toggle("Start breaks automatically", isOn: $autoBreaks)
                 Toggle("Play a sound when a session ends", isOn: $sound)
+            }
+            Section {
+                Picker("Remind me to take a break", selection: $reminder) {
+                    Text("Never").tag(0)
+                    ForEach([20, 30, 45, 60, 90], id: \.self) { Text("After \($0) min at the Mac").tag($0) }
+                }
+                .onChange(of: reminder) { model.breaks.applyPreferences() }
+            } footer: {
+                Text("Counts only time you are using the Mac, and stays quiet during focus sessions.").foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
             }
             Section {
                 LabeledContent("History") {
@@ -114,12 +124,14 @@ private struct PermissionSettings: View {
     var body: some View {
         Form {
             Section {
-                PermissionRow(title: "Accessibility", why: "Lets Pyro block key presses while you clean the keyboard.",
+                PermissionRow(title: "Accessibility", why: "Lets Pyro lock the keyboard for cleaning, move windows and paste for you.",
                               granted: model.permissions.accessibility) { model.permissions.askForAccessibility() }
                 PermissionRow(title: "Full Disk Access", why: "Lets scans see folders macOS protects, such as Safari's cache and the Trash.",
                               granted: model.permissions.fullDisk) { SystemSettings.fullDisk.open() }
+                PermissionRow(title: "Screen Recording", why: "Needed for screenshots and for copying text off the screen.",
+                              granted: model.permissions.screen) { CGRequestScreenCaptureAccess(); SystemSettings.screenRecording.open() }
             } footer: {
-                Text("Both are optional. Pyro works without them and tells you what it could not see.").foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+                Text("All are optional. Pyro works without them and tells you what it could not see.").foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .formStyle(.grouped)

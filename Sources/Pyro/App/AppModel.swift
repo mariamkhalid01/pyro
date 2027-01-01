@@ -15,6 +15,10 @@ final class AppModel {
     let hotKeys = HotKeys()
     let palette = Palette()
     let automations = Automations()
+    let windows = WindowMover()
+    let snippets = SnippetsModel()
+    let rename = RenameModel()
+    let images = ImagesModel()
     let junk = JunkModel()
     let storage = StorageModel()
     let largeFiles = LargeFilesModel()
@@ -23,6 +27,9 @@ final class AppModel {
     let startup = StartupModel()
     let lock = KeyboardLock()
     @ObservationIgnored let companion: CompanionController
+    @ObservationIgnored private(set) lazy var breaks = BreakReminder(busy: { [unowned self] in focus.isActive || lock.active }) { [unowned self] in
+        tell("You have been at it a while. Look away and stretch.")
+    }
 
     var section: AppSection = .home
     var companionVisible = !Prefs.companionHidden
@@ -47,6 +54,9 @@ final class AppModel {
         focus.onChange = { [unowned self] in companion.focusChanged() }
         focus.onFinish = { [unowned self] in finished($0) }
     }
+
+    /// A short message from the dragon, or a notification when it is hidden.
+    func tell(_ text: String) { companionVisible ? companion.say(text) : Notifier.send(title: "Pyro", body: text) }
 
     func show(_ section: AppSection) { self.section = section; openWindow?() }
 

@@ -9,12 +9,14 @@ import ServiceManagement
 final class Permissions {
     private(set) var accessibility = false
     private(set) var fullDisk = false
+    private(set) var screen = false
     private(set) var opensAtLogin = false
 
     init() { refresh() }
 
     func refresh() {
         accessibility = AXIsProcessTrusted()
+        screen = CGPreflightScreenCaptureAccess()
         fullDisk = Self.canReadProtectedFiles()
         opensAtLogin = SMAppService.mainApp.status == .enabled
     }

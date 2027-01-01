@@ -3,7 +3,7 @@ import PyroCore
 
 /// Something Pyro can do in one step. The command bar, the Quick actions page, shortcuts and automations all share these.
 struct QuickAction: Identifiable {
-    enum Group: String, CaseIterable { case pyro = "Pyro", routine = "Routines", screenshot = "Screenshots", finder = "Finder", system = "System", settings = "System Settings", page = "Go to" }
+    enum Group: String, CaseIterable { case pyro = "Pyro", window = "Windows", routine = "Routines", screenshot = "Screenshots", finder = "Finder", system = "System", settings = "System Settings", page = "Go to" }
     let id: String
     let title: String
     var detail = ""
@@ -35,6 +35,9 @@ enum QuickActions {
             .init(id: "shot.file", title: "Save part of the screen", detail: "To the Desktop", symbol: "square.and.arrow.down", group: .screenshot, words: "screenshot capture file") { Screenshot.take(["-i", Screenshot.desktopFile()]) },
             .init(id: "shot.delay", title: "Save the screen in 5 seconds", detail: "Time to open a menu first", symbol: "timer", group: .screenshot, words: "screenshot delay") { Screenshot.take(["-T", "5", Screenshot.desktopFile()]) },
 
+            .init(id: "screen.text", title: "Copy text from the screen", detail: "Works on images and videos too", symbol: "text.viewfinder", group: .screenshot, words: "ocr read recognise") { ScreenTools.copyText(m) },
+            .init(id: "screen.colour", title: "Pick a colour from the screen", detail: "Copies its hex code", symbol: "eyedropper", group: .screenshot, words: "color hex dropper") { ScreenTools.pickColour(m) },
+
             .init(id: "finder.downloads", title: "Open Downloads", symbol: "arrow.down.circle", group: .finder) { Finder.open("Downloads") },
             .init(id: "finder.desktop", title: "Open Desktop folder", symbol: "menubar.dock.rectangle", group: .finder) { Finder.open("Desktop") },
             .init(id: "finder.documents", title: "Open Documents", symbol: "doc", group: .finder) { Finder.open("Documents") },
@@ -47,6 +50,9 @@ enum QuickActions {
             .init(id: "system.display", title: "Turn off the display", symbol: "moon", group: .system, words: "sleep lock") { _ = Shell.run("/usr/bin/pmset", ["displaysleepnow"]) },
             .init(id: "system.eject", title: "Eject all external disks", symbol: "eject", group: .system, words: "usb unmount") { Disks.ejectAll() },
         ]
+        list += WindowPlace.allCases.map { p in .init(id: "window.\(p.rawValue)", title: "Window: \(p.title.lowercased())", symbol: "macwindow", group: .window, words: "snap move resize tile") { m.windows.move(p) } }
+        list.append(.init(id: "window.restore", title: "Window: put it back", symbol: "arrow.uturn.backward", group: .window, words: "restore undo") { m.windows.restore() })
+        list.append(.init(id: "window.display", title: "Window: next display", symbol: "rectangle.on.rectangle", group: .window, words: "monitor screen move") { m.windows.nextDisplay() })
         list += m.automations.routines.map { r in .init(id: Automations.hotKey(r), title: r.name, detail: "Routine", symbol: "bolt.circle", group: .routine) { m.automations.run(r) } }
         let settings: [(String, String, SystemSettings)] = [
             ("Storage", "internaldrive", .storage), ("Battery", "battery.75", .battery), ("Displays", "display", .displays), ("Network", "network", .network),

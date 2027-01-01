@@ -10,6 +10,7 @@ enum Prefs {
         static let longBreakEvery = "longBreakEvery"
         static let autoStartBreaks = "autoStartBreaks"
         static let focusSound = "focusSound"
+        static let breakReminderMinutes = "breakReminderMinutes"
         static let companionHidden = "dino.hidden"
         static let lockSeconds = "lockSeconds"
         static let dragonName = "dragonName"
@@ -39,6 +40,8 @@ enum Prefs {
     static var longBreakEvery: Int { max(2, d.integer(forKey: Key.longBreakEvery)) }
     static var autoStartBreaks: Bool { d.bool(forKey: Key.autoStartBreaks) }
     static var focusSound: Bool { d.bool(forKey: Key.focusSound) }
+    /// Zero means off.
+    static var breakReminderMinutes: Int { max(0, d.integer(forKey: Key.breakReminderMinutes)) }
     static var lockSeconds: Int { d.integer(forKey: Key.lockSeconds) }
     static var dragonLook: DragonLook { d.string(forKey: Key.dragonLook).flatMap(DragonLook.init) ?? .ember }
     static var dragonEffect: DragonEffect { d.string(forKey: Key.dragonEffect).flatMap(DragonEffect.init) ?? .none }

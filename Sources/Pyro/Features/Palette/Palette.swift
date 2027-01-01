@@ -86,7 +86,11 @@ final class Palette {
             guard !top.contains(where: { $0.id == i.id.uuidString }), let s = Matcher.score(text, i.title), s > 20 else { return nil }
             return (s + 20, launch(i, "", title: i.title))
         }
-        var found = (actions + links).enumerated().sorted { ($0.element.0, -$0.offset) > ($1.element.0, -$1.offset) }.map(\.element.1)
+        let snippets = text.isEmpty ? [] : model.snippets.items.compactMap { s -> (Int, Result)? in
+            guard let score = Matcher.score(text, s.title), score > 20 else { return nil }
+            return (score + 30, Result(id: s.id.uuidString, title: s.title, detail: "Snippet", symbol: "text.quote", hint: model.permissions.accessibility ? "Paste" : "Copy") { [model] in model!.clipboard.paste(model!.snippets.text(s)) })
+        }
+        var found = (actions + links + snippets).enumerated().sorted { ($0.element.0, -$0.offset) > ($1.element.0, -$1.offset) }.map(\.element.1)
         if !text.isEmpty, top.isEmpty || found.isEmpty {
             // Nothing obvious? Offer the words to the first few search engines.
             found += items.filter { $0.kind == .search }.prefix(3).map { i in

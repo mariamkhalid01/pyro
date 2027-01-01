@@ -30,6 +30,11 @@ enum Snapshots {
                 print("scans finished in \(Int(45 - deadline.timeIntervalSinceNow)) s")
                 if let app = model.uninstaller.list.value?.first { model.uninstaller.choose(app) }
             }
+            let files = PyroPaths.support.appendingPathComponent("files").path
+            let samples = ((try? FileManager.default.contentsOfDirectory(atPath: files)) ?? []).map { files + "/" + $0 }
+            model.rename.add(samples); model.images.add(samples)
+            model.rename.rule.find = "IMG_"; model.rename.rule.replace = "Lisbon "
+            if !samples.isEmpty { model.images.start() }
             for section in AppSection.allCases where only?.contains(section.rawValue) ?? true {
                 model.section = section
                 try? await Task.sleep(for: .milliseconds(section == .monitor ? 12_000 : 700))
