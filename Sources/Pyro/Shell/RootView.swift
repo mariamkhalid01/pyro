@@ -67,6 +67,7 @@ struct SectionView: View {
         case .launcher: LauncherView()
         case .clipboard: ClipboardView()
         case .actions: ActionsView()
+        case .automations: AutomationsView()
         case .junk: JunkView()
         case .storage: StorageView()
         case .largeFiles: LargeFilesView()

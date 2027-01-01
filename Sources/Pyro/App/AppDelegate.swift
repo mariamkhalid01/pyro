@@ -23,6 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         statusItem = StatusItem(model: model)
         model.hotKeys.activate()
+        model.automations.activate()
         model.companion.launch()
         if UserDefaults.standard.bool(forKey: Prefs.Key.onboarded) {
             NSApp.setActivationPolicy(.accessory)
@@ -52,5 +53,5 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func displaysChanged() { model.lock.stop(); model.companion.displaysChanged() }
     @objc private func willSleep() { model.lock.stop(); model.companion.systemWillSleep() }
-    @objc private func didWake() { model.companion.systemDidWake(); model.focus.tick() }
+    @objc private func didWake() { model.companion.systemDidWake(); model.focus.tick(); model.automations.check() }
 }

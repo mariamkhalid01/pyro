@@ -14,6 +14,7 @@ final class AppModel {
     let keepAwake = KeepAwake()
     let hotKeys = HotKeys()
     let palette = Palette()
+    let automations = Automations()
     let junk = JunkModel()
     let storage = StorageModel()
     let largeFiles = LargeFilesModel()
@@ -32,6 +33,7 @@ final class AppModel {
     init() {
         companion = CompanionController(focus: focus, lock: lock)
         palette.model = self
+        automations.model = self
         hotKeys.onPress = { [unowned self] name in
             switch name {
             case "palette": palette.toggle(.everything)
@@ -53,6 +55,7 @@ final class AppModel {
     func startFocus(_ phase: FocusPhase, minutes: Int? = nil, label: String = "") {
         focus.start(phase, minutes: minutes, label: label)
         companion.focusStarted()
+        if phase == .focus { automations.fire(.focusStarted) }
     }
 
     private func finished(_ record: FocusRecord) {
@@ -62,6 +65,7 @@ final class AppModel {
         companion.celebrate(unlocked.map { "Focus complete! You unlocked \($0)." } ?? (wasFocus ? "Focus complete!" : "Break complete!"))
         Notifier.send(title: wasFocus ? "Focus complete" : "Break complete",
                       body: wasFocus ? "Time for a break." : "Ready for another focus session?")
+        if wasFocus { automations.fire(.focusFinished) }
         if wasFocus && Prefs.autoStartBreaks { startFocus(focus.nextBreak) }
     }
 

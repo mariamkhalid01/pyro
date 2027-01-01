@@ -3,7 +3,7 @@ import PyroCore
 
 /// Something Pyro can do in one step. The command bar, the Quick actions page, shortcuts and automations all share these.
 struct QuickAction: Identifiable {
-    enum Group: String, CaseIterable { case pyro = "Pyro", screenshot = "Screenshots", finder = "Finder", system = "System", settings = "System Settings", page = "Go to" }
+    enum Group: String, CaseIterable { case pyro = "Pyro", routine = "Routines", screenshot = "Screenshots", finder = "Finder", system = "System", settings = "System Settings", page = "Go to" }
     let id: String
     let title: String
     var detail = ""
@@ -47,6 +47,7 @@ enum QuickActions {
             .init(id: "system.display", title: "Turn off the display", symbol: "moon", group: .system, words: "sleep lock") { _ = Shell.run("/usr/bin/pmset", ["displaysleepnow"]) },
             .init(id: "system.eject", title: "Eject all external disks", symbol: "eject", group: .system, words: "usb unmount") { Disks.ejectAll() },
         ]
+        list += m.automations.routines.map { r in .init(id: Automations.hotKey(r), title: r.name, detail: "Routine", symbol: "bolt.circle", group: .routine) { m.automations.run(r) } }
         let settings: [(String, String, SystemSettings)] = [
             ("Storage", "internaldrive", .storage), ("Battery", "battery.75", .battery), ("Displays", "display", .displays), ("Network", "network", .network),
             ("Keyboard", "keyboard", .keyboard), ("Notifications", "bell", .notifications), ("Login Items", "power", .loginItems), ("Accessibility access", "accessibility", .accessibility),
