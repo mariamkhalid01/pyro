@@ -1,4 +1,8 @@
+<img src="assets/readme-studio.svg" width="100%" alt="Pyro — project banner" />
+
 # Pyro
+
+[Install](#install) · [What it does](#what-it-does) · [Safe cleaning](#how-cleaning-stays-safe) · [Keyboard lock](#if-the-keyboard-is-locked)
 
 A free utility app for Mac, with a small dragon who keeps you company. It cleans up safely, shows what your Mac is doing, helps you focus and puts everyday tools one shortcut away.
 
@@ -84,3 +88,7 @@ Your data is in `~/Library/Application Support/Pyro`.
 ## Licence
 
 [PolyForm Noncommercial 1.0.0](LICENSE). You may use, study, change and share Pyro for any noncommercial purpose. Selling it, or using it commercially, is not allowed without permission from Mariam Khalid.
+
+---
+
+Part of [Mariam Khalid's project studio](https://github.com/mariamkhalid01).
