@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@400..700&family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+<script>matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.add("moving")</script>
 <link rel="stylesheet" href="style.css">
 <script src="main.js" defer></script>
 </head>
@@ -70,7 +71,7 @@
   </section>
 
   <section class="clean">
-    <img class="dragon" src="img/fire.webp" alt="The dragon in flight, breathing fire" width="1094" height="656" loading="lazy">
+    <img class="dragon" id="fire" src="img/fire.webp" alt="The dragon in flight, breathing fire" width="1094" height="656" loading="lazy">
     <div>
       <h2>It breathes fire, but it asks first</h2>
       <p>Pyro finds caches, old logs, duplicates and apps you forgot about. Then it shows you the list and waits. Nothing goes until you say so.</p>

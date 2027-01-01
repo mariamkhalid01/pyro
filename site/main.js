@@ -21,6 +21,7 @@ const tools = [
 ].map(([name, about, words, icon]) => ({ name, about, words, icon: `<svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>` }));
 
 const $ = id => document.getElementById(id);
+const moving = document.documentElement.classList.contains("moving");
 
 // The hoard
 {
@@ -28,43 +29,100 @@ const $ = id => document.getElementById(id);
   const resting = "Every coin is a tool. Pick one.";
   const rows = [[7, 0], [6, -.72], [5, -1.44]];
   let n = 0;
+  const coins = [];
   rows.forEach(([count, y], row) => {
     for (let i = 0; i < count; i++, n++) {
       const t = tools[n], c = document.createElement("span");
-      const wobble = Math.sin(n * 12.9898) * .5, drift = Math.cos(n * 78.233);
+      const wobble = Math.sin(n * 12.9898) * .5;
+      const rest = { x: (i - (count - 1) / 2) * .9, y: y + wobble * .14, r: wobble * 34 };
       c.className = "coin"; c.innerHTML = t.icon;
       c.style.zIndex = 10 - row * 3 + (i % 2);
-      // A spread that looks random but covers the sky evenly, and is the same on every visit.
-      const sky = (n * .618034) % 1;
-      for (const [k, v] of Object.entries({
-        x: (i - (count - 1) / 2) * .9, y: y + wobble * .14, r: `${wobble * 34}deg`, d: `${.25 + n * .045}s`,
-        sx: `${-66 + sky * 88}vw`, sy: `${-74 + ((n * 5) % 18) / 17 * 78}vh`, sr: `${drift * 160}deg`,
-      })) c.style.setProperty(`--${k}`, v);
+      c.style.setProperty("--x", rest.x); c.style.setProperty("--y", rest.y); c.style.setProperty("--r", `${rest.r}deg`);
+      coins.push({ el: c, n, row, rest });
       const show = () => { hoard.querySelector(".on")?.classList.remove("on"); c.classList.add("on"); caption.textContent = t.name; };
       c.addEventListener("pointerenter", show); c.addEventListener("click", show);
       $("coins").append(c);
     }
   });
   hoard.addEventListener("pointerleave", () => { hoard.querySelector(".on")?.classList.remove("on"); caption.textContent = resting; });
-  const settle = () => { hoard.classList.remove("flying"); hoard.classList.add("settled"); caption.textContent = resting; };
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) settle();
+  const settle = () => { hoard.classList.add("settled"); caption.textContent = resting; };
+
+  // The opening. Everything is worked out up front and handed to the browser's own animation engine,
+  // so it keeps its pace even while the page is busy.
+  const play = () => {
+    const fly = hoard.querySelector(".fly"), sit = hoard.querySelector(".sit");
+    const W = innerWidth, H = Math.min(innerHeight, document.querySelector(".hero").offsetHeight);
+    const box = hoard.getBoundingClientRect(), size = coins[0].el.offsetWidth;
+    const homeX = box.left + box.width / 2, homeY = box.bottom + scrollY - size * 1.25;
+    const mix = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+    const steps = (count, frame) => Array.from({ length: count + 1 }, (_, i) => frame(i / count));
+    const running = [];
+    const run = (el, frames, options) => { const a = el.animate(frames, { fill: "both", ...options }); running.push(a); return a; };
+
+    // The dragon swoops in on a curve, banking with it, and slows to a hover over the pile.
+    const enter = 450, flight = 2100;
+    const P = [[-homeX - size * 4, -H * .42], [-W * .5, H * .3], [-W * .22, -H * .5], [0, -size * .55]];
+    const curve = (t, k) => { const u = 1 - t; return u * u * u * P[0][k] + 3 * u * u * t * P[1][k] + 3 * u * t * t * P[2][k] + t * t * t * P[3][k]; };
+    const pace = t => 1 - (1 - t) ** 2.2;
+    const path = steps(60, t => {
+      const e = pace(t), d = .01, dx = curve(Math.min(e + d, 1), 0) - curve(e - d, 0), dy = curve(Math.min(e + d, 1), 1) - curve(e - d, 1);
+      const bank = clamp(Math.atan2(dy, Math.abs(dx) + 1) * 57.3 * .45, -20, 20) * (1 - e ** 6);
+      return { x: curve(e, 0), t, transform: `translate(${curve(e, 0)}px, ${curve(e, 1)}px) rotate(${bank}deg) scale(${mix(.72, 1, e)})` };
+    });
+
+    // Each coin lifts off as the dragon passes, arcs over in its wake, turns once and drops into place.
+    let landed = 0;
+    for (const { el, n, row, rest } of coins) {
+      const from = [W * (.05 + .9 * (n + .5) / 18) - homeX, H * (.13 + .74 * ((n * 5) % 18) / 17) - homeY];
+      const to = [rest.x * size, rest.y * size];
+      const over = [mix(from[0], to[0], .62), Math.min(from[1], to[1]) - H * .2];
+      const tilt = Math.cos(n * 78.233) * 70;
+      const pass = path.find(p => p.x >= from[0])?.t ?? 1;
+      const start = enter + flight * Math.min(pass, .5) + 60 + row * 130 + n * 14, length = 1250;
+      run(el, [{ opacity: 0, scale: .4 }, { opacity: 1, scale: 1 }], { duration: 700, delay: n * 24, easing: "cubic-bezier(.22, 1, .36, 1)" });
+      run(el, steps(40, t => {
+        const e = .55 * t * t * (3 - 2 * t) + .45 * t ** 2.1, u = 1 - e;
+        const at = k => u * u * from[k] + 2 * u * e * over[k] + e * e * to[k];
+        return { transform: `translate(${at(0)}px, ${at(1)}px) rotate(${mix(tilt, rest.r, e)}deg) rotateY(${360 * e}deg)` };
+      }), { duration: length, delay: start });
+      run(el, [{ translate: "0 0", easing: "ease-out" }, { translate: "0 -.55rem", easing: "ease-in", offset: .36 }, { translate: "0 0", easing: "ease-out", offset: .7 }, { translate: "0 -.12rem", easing: "ease-in", offset: .85 }, { translate: "0 0" }], { duration: 420, delay: start + length, fill: "none" });
+      landed = Math.max(landed, start + length);
+    }
+
+    // Touchdown: it drops the last stretch, the pile gives a little, and a few embers come up.
+    const touch = Math.max(enter + flight + 120, landed + 60) + 230;
+    run(fly, path.map(({ transform }) => ({ transform })), { duration: flight, delay: enter });
+    run(fly, [{ translate: "0 0" }, { translate: `0 ${size * .6}px` }], { duration: 260, delay: touch - 230, easing: "cubic-bezier(.5, 0, .9, .6)" });
+    run(fly, [{ opacity: 1 }, { opacity: 0 }], { duration: 130, delay: touch - 60 });
+    run(sit, [{ opacity: 0 }, { opacity: 1 }], { duration: 90, delay: touch - 60 });
+    run(sit, [{ transform: "scale(1.07, .86)", easing: "cubic-bezier(.2, .7, .3, 1)" }, { transform: "scale(.975, 1.035)", offset: .38, easing: "ease-in-out" }, { transform: "scale(1.008, .99)", offset: .7, easing: "ease-in-out" }, { transform: "none" }], { duration: 800, delay: touch - 60 });
+    for (const { el, row, rest } of coins)
+      run(el, [{ translate: "0 0", easing: "ease-out" }, { translate: `${rest.x * .05}rem ${.1 + row * .11}rem`, offset: .25, easing: "ease-in-out" }, { translate: "0 0" }], { duration: 560, delay: touch + Math.abs(rest.x) * 22, fill: "none" });
+    const embers = Array.from({ length: 16 }, (_, i) => {
+      const e = document.createElement("span"), side = (i / 15 - .5) * 2;
+      e.className = "ember"; hoard.append(e);
+      const x = side * size * (1.6 + (i * 7 % 5) * .22), up = size * (.9 + (i * 5 % 7) * .28);
+      const timing = { duration: 950 + (i * 11 % 6) * 110, delay: touch + (i * 3 % 5) * 18 };
+      run(e, [{ transform: `translate(${x * .55}px, 0) scale(1)` }, { transform: `translate(${x}px, ${-up}px) scale(.35)` }], { ...timing, easing: "cubic-bezier(.15, .7, .4, 1)" });
+      run(e, [{ opacity: 0 }, { opacity: 1, offset: .06 }, { opacity: 1, offset: .45 }, { opacity: 0 }], timing);
+      return e;
+    });
+    run(caption, [{ opacity: 0 }, { opacity: 1 }], { duration: 700, delay: touch + 350 });
+    caption.textContent = resting;
+
+    Promise.allSettled(running.map(a => a.finished)).then(() => {
+      settle();
+      running.forEach(a => a.cancel());
+      embers.forEach(e => e.remove());
+    });
+  };
+
+  if (!moving || !hoard.animate) settle();
   else {
-    hoard.classList.add("scattered");
-    const fly = hoard.querySelector(".fly");
-    // Counts only time the page is actually being drawn, so a background tab can't skip the landing.
-    const after = (ms, done) => {
-      let last;
-      const tick = now => { ms -= Math.min(now - (last ?? now), 100); last = now; ms > 0 ? requestAnimationFrame(tick) : done(); };
-      requestAnimationFrame(tick);
-    };
-    let begun = false;
-    const start = () => {
-      if (begun) return;
-      begun = true;
-      after(900, () => { hoard.classList.replace("scattered", "flying"); after(2350, settle); });
-    };
-    fly.decode().then(start, start);
-    setTimeout(start, 1500); // Never wait on a slow image.
+    // Start once the art is ready (but never wait long for it) and the page is really on screen.
+    const ready = Promise.race([Promise.allSettled([...hoard.querySelectorAll("img")].map(i => i.decode())), new Promise(r => setTimeout(r, 1500))]);
+    const seen = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    ready.then(seen).then(play);
   }
 }
 
@@ -105,7 +163,9 @@ const $ = id => document.getElementById(id);
     about.textContent = found[i]?.about ?? "";
     found.length ? ask.setAttribute("aria-activedescendant", "answer-" + i) : ask.removeAttribute("aria-activedescendant");
     const li = list.children[i];
-    if (scroll && li) list.scrollTop = Math.min(li.offsetTop - list.offsetTop - 8, Math.max(list.scrollTop, li.offsetTop - list.offsetTop + li.offsetHeight - list.clientHeight + 8));
+    list.style.setProperty("--y", `${li.offsetTop}px`);
+    list.style.setProperty("--h", found.length ? `${li.offsetHeight}px` : "0px");
+    if (scroll) list.scrollTop = Math.min(li.offsetTop - 8, Math.max(list.scrollTop, li.offsetTop + li.offsetHeight - list.clientHeight + 8));
   };
   const open = () => { const u = found[at]?.url; if (u) window.open(u, "_blank", "noopener"); };
   const draw = () => {
@@ -124,7 +184,10 @@ const $ = id => document.getElementById(id);
       list.append(li);
     }
     list.scrollTop = 0;
+    list.classList.add("fresh");
     choose(0);
+    list.offsetHeight; // apply the jump before gliding is allowed again
+    list.classList.remove("fresh");
   };
   ask.addEventListener("input", draw);
   ask.addEventListener("keydown", e => {
@@ -133,6 +196,8 @@ const $ = id => document.getElementById(id);
     else if (e.key === "Escape") { ask.value = ""; draw(); }
   });
   draw();
+  addEventListener("resize", () => choose(at));
+  document.fonts?.ready.then(() => choose(at));
 }
 
 // The dragons
@@ -140,10 +205,37 @@ const $ = id => document.getElementById(id);
   const looks = [["ember", "Ember", "Yours from the start", "none"], ["moss", "Moss", "3 sessions", "hue-rotate(100deg) saturate(.8)"], ["frost", "Frost", "10 sessions", "hue-rotate(-158deg) saturate(.85) brightness(1.1)"],
     ["amethyst", "Amethyst", "25 sessions", "hue-rotate(-83deg) saturate(.85)"], ["gold", "Gold", "50 sessions", "hue-rotate(35deg) saturate(1.15) brightness(1.1)"], ["shadow", "Shadow", "100 sessions", "saturate(.12) brightness(.8)"]];
   $("looks").innerHTML = looks.map(([id, name, need, filter]) => `<label><input type="radio" name="look" value="${id}"${id === "ember" ? " checked" : ""}><img src="img/idle.webp" alt="" width="600" height="496" loading="lazy" style="filter:${filter}"><b>${name}</b><span>${need}</span></label>`).join("");
+  const root = document.documentElement;
+  const wear = look => {
+    root.dataset.look = look;
+    document.querySelector("meta[name=theme-color]").content = getComputedStyle(root).getPropertyValue("--ground").trim();
+  };
+  let latest;
   $("looks").addEventListener("change", e => {
-    document.documentElement.dataset.look = e.target.value;
-    document.querySelector("meta[name=theme-color]").content = getComputedStyle(document.documentElement).getPropertyValue("--ground").trim();
+    const look = e.target.value;
+    if (!moving || !document.startViewTransition) return wear(look);
+    const b = e.target.parentElement.querySelector("img").getBoundingClientRect();
+    const x = b.left + b.width / 2, y = b.top + b.height / 2;
+    const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    root.classList.add("recolouring");
+    const change = latest = document.startViewTransition(() => wear(look));
+    change.ready.then(() => root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${reach}px at ${x}px ${y}px)`] },
+      { duration: 950, easing: "cubic-bezier(.45, 0, .15, 1)", fill: "both", pseudoElement: "::view-transition-new(root)" })).catch(() => {});
+    change.finished.finally(() => latest === change && root.classList.remove("recolouring"));
   });
+}
+
+// The dragon only breathes fire once you can see it.
+if (moving && "IntersectionObserver" in window) {
+  const fire = $("fire");
+  fire.classList.add("held");
+  new IntersectionObserver(([e], seen) => {
+    if (!e.isIntersecting) return;
+    seen.disconnect();
+    fire.classList.add("lit");
+    fire.offsetWidth;
+    fire.classList.remove("held");
+  }, { threshold: .6 }).observe(fire);
 }
 
 $("copy").addEventListener("click", async e => {
