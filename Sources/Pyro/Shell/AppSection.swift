@@ -15,7 +15,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .home: return ("Home", "house")
         case .focus: return ("Focus", "timer")
         case .monitor: return ("System monitor", "waveform.path.ecg")
-        case .dragon: return ("Dragons", "flame")
+        case .dragon: return ("Pyro", "flame")
         case .launcher: return ("Launcher", "magnifyingglass")
         case .clipboard: return ("Clipboard", "doc.on.clipboard")
         case .actions: return ("Quick actions", "bolt")
@@ -62,7 +62,7 @@ enum Hub: String, CaseIterable, Identifiable {
         switch self {
         case .home: return "Home"
         case .focus: return "Focus"
-        case .dragons: return "Dragons"
+        case .dragons: return "Pyro"
         case .launch: return "Find and paste"
         case .actions: return "Shortcuts"
         case .files: return "Files and text"

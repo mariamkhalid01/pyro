@@ -34,9 +34,9 @@ struct OnboardingView: View {
 
     private var welcome: some View {
         VStack(spacing: 18) {
-            LairScene(look: .ember, ledge: 0.1)
-                .overlay { Motes(look: .ember) }
-                .overlay { DragonImage(name: "flyUp", look: .ember).frame(height: 232) }
+            LairScene(ledge: 0.1)
+                .overlay { Motes() }
+                .overlay { DragonImage(name: "flyUp").frame(height: 232) }
                 .frame(height: 270).clipped().accessibilityHidden(true)
             Text("Meet Pyro").font(Design.title(34))
             Text("Your Mac’s best tools in one place, looked after by a small dragon.").foregroundStyle(Design.soft)
@@ -48,7 +48,7 @@ struct OnboardingView: View {
             Text("How Pyro behaves").font(Design.title(27))
             point("trash", "Nothing is removed without you", "You see every file first and confirm. Cleaned files go to the Trash, so you can put them back.")
             point("lock", "Your data stays here", "No account, no analytics. Everything is saved on this Mac.")
-            point("flame", "Dragons for finished work", "Pyro is yours now. Five more eggs hatch as you finish focus sessions, and nothing is lost for missing a day.")
+            point("flame", "Finished work dresses the dragon", "Each few focus sessions earn Pyro something to wear, from a scarf to a crown. Nothing is lost for missing a day.")
         }
         .padding(.horizontal, 48)
     }

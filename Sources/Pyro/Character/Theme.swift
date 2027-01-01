@@ -1,46 +1,16 @@
 import AppKit
-import Observation
-import PyroCore
 import SwiftUI
 
 final class FirstMouseHostingView<Content: View>: NSHostingView<Content> {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 
-/// The colours a dragon brings with it. The ground is always the colour of its wings, and the accent is its fire.
+/// Pyro's own colours. The ground is the colour of his wings, and the accent is his fire.
 struct LairColours {
     let ground, deep, lift, flame, ink, text, soft: NSColor
 
-    private init(_ ground: Int, _ deep: Int, _ lift: Int, _ flame: Int, _ ink: Int, _ text: Int, _ soft: Int) {
-        self.ground = NSColor(hex: ground); self.deep = NSColor(hex: deep); self.lift = NSColor(hex: lift)
-        self.flame = NSColor(hex: flame); self.ink = NSColor(hex: ink); self.text = NSColor(hex: text); self.soft = NSColor(hex: soft)
-    }
-
-    private static let all: [DragonLook: LairColours] = [
-        .ember: .init(0x0F2C35, 0x0A2129, 0x18404C, 0xFFB23E, 0x2C1503, 0xF8EEDC, 0xA9C0BE),
-        .moss: .init(0x2A1B33, 0x1F1326, 0x3D2A49, 0xC8EE6B, 0x1D2706, 0xF3F5E4, 0xC2B3CB),
-        .frost: .init(0x14223F, 0x0E1930, 0x213458, 0xA9DCFF, 0x0A2338, 0xEEF4FC, 0xAAB9D3),
-        .amethyst: .init(0x11352A, 0x0B271F, 0x1B4B3C, 0xF0B4FF, 0x310B3B, 0xF6EDF8, 0xA8C6B9),
-        .gold: .init(0x21244D, 0x181A3B, 0x31366A, 0xFFD84A, 0x2B2100, 0xFBF4DA, 0xB5B8D8),
-        .shadow: .init(0x33151F, 0x240E16, 0x4A2230, 0xB9F3E1, 0x0C2B22, 0xF8ECEE, 0xCFB0B8),
-    ]
-    static func of(_ look: DragonLook) -> LairColours { all[look]! }
-}
-
-/// Which dragon's colours the app is wearing. Views that read a `Design` colour refresh when this changes.
-@Observable
-final class Lair {
-    static let shared = Lair()
-    private(set) var look = DragonLook.ember
-    /// The dragon on duty, whether or not the app follows its colours.
-    private(set) var dragon = DragonLook.ember
-    var colours: LairColours { .of(look) }
-
-    func refresh() {
-        let worn = Prefs.dragonLook, wanted = Prefs.lairFollowsDragon ? worn : .ember
-        if dragon != worn { dragon = worn }
-        if look != wanted { look = wanted }
-    }
+    static let pyro = LairColours(ground: NSColor(hex: 0x0F2C35), deep: NSColor(hex: 0x0A2129), lift: NSColor(hex: 0x18404C),
+                                  flame: NSColor(hex: 0xFFB23E), ink: NSColor(hex: 0x2C1503), text: NSColor(hex: 0xF8EEDC), soft: NSColor(hex: 0xA9C0BE))
 }
 
 extension NSColor {
@@ -55,7 +25,7 @@ extension NSColor {
 
 /// Fixed colours for the small panels that float over other apps, where the background is unknown.
 enum PyroTheme {
-    private static var c: LairColours { Lair.shared.colours }
+    private static let c = LairColours.pyro
     static var surface: NSColor { c.deep }
     static var border: NSColor { c.lift }
     static var flame: NSColor { c.flame }

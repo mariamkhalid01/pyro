@@ -19,7 +19,7 @@ final class DinoView: NSView {
     /// Holds one picture, for dragons drawn inside a window.
     var fixedPose: String? { didSet { if fixedPose != oldValue { schedule(); updatePose() } } }
     var sessionPose: SessionPose? { didSet { schedule(); updatePose() } }
-    var look: DragonLook = .ember { didSet { if look != oldValue { updatePose() } } }
+    var outfit: Set<Accessory> = [] { didSet { if outfit != oldValue { updatePose() } } }
     var effect: DragonEffect = .none { didSet { if effect != oldValue { updateEffect() } } }
     var lively = true { didSet { scheduleGesture() } }
     var isNapping: Bool { mood == .sleeping }
@@ -32,7 +32,7 @@ final class DinoView: NSView {
         if isNapping || sessionPose == .resting { return "sleeping" }
         return sessionPose == .reading ? "reading" : "idle"
     }
-    var finalArt: NSImage? { DragonArt.image(pose, look: look) }
+    var finalArt: NSImage? { DragonArt.dressed(pose, outfit) }
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -40,8 +40,8 @@ final class DinoView: NSView {
         layer?.masksToBounds = false
         sprite.contentsGravity = .resizeAspect
         sprite.minificationFilter = .trilinear
-        // Breathing and bouncing should push up from the feet.
-        sprite.anchorPoint = CGPoint(x: 0.5, y: 0)
+        // Breathing and bouncing should push up from the feet, which stand above the margin.
+        sprite.anchorPoint = CGPoint(x: 0.5, y: DragonArt.margin / (1 + 2 * DragonArt.margin))
         effects.birthRate = 0
         layer?.addSublayer(effects)
         layer?.addSublayer(sprite)
@@ -56,7 +56,7 @@ final class DinoView: NSView {
         super.layout()
         CATransaction.begin(); CATransaction.setDisableActions(true)
         let r = bounds.insetBy(dx: 2, dy: 2)
-        sprite.bounds = CGRect(origin: .zero, size: r.size)
+        sprite.bounds = CGRect(x: 0, y: 0, width: r.width * (1 + 2 * DragonArt.margin), height: r.height * (1 + 2 * DragonArt.margin))
         sprite.position = CGPoint(x: r.midX, y: r.minY)
         effects.frame = bounds
         effects.emitterPosition = CGPoint(x: bounds.midX, y: effect == .snow ? bounds.maxY : bounds.height * 0.25)
@@ -88,7 +88,7 @@ final class DinoView: NSView {
     // MARK: Pose
 
     private func updatePose() {
-        let art = pose + "/" + look.rawValue
+        let art = pose + "/" + outfit.map(\.rawValue).sorted().joined()
         guard art != currentArt else { return }
         if isActive, currentArt != nil {
             let fade = CATransition(); fade.type = .fade; fade.duration = 0.3
@@ -138,22 +138,10 @@ final class DinoView: NSView {
             switch calm ? 0 : Int.random(in: 0...4) {
             case 0, 1: breathe()
             case 2: glance()
-            default: signature()
+            default: bounce(times: 2, height: 8)
             }
         }
         scheduleGesture()
-    }
-
-    /// The thing only this dragon does.
-    private func signature() {
-        switch look {
-        case .ember: bounce(times: 2, height: 8)
-        case .moss: play("transform.rotation.z", [0, 0.045, 0, -0.045, 0], seconds: 4.2)
-        case .frost: play("transform.translation.x", [0, 1.5, -1.5, 1.5, -1.5, 0], seconds: 0.28, repeats: 3)
-        case .amethyst: play("transform.translation.y", [0, 9, 7, 10, 8, 0], seconds: 4.5)
-        case .gold: play("transform.scale", [1, 1.06, 1.06, 1], seconds: 1.6); sparkle()
-        case .shadow: play("opacity", [1, 0.12, 0.12, 1], seconds: 3.2)
-        }
     }
 
     private func play(_ keyPath: String, _ values: [Any], seconds: Double, repeats: Float = 1) {
@@ -187,10 +175,10 @@ final class DinoView: NSView {
         effects.birthRate = 1
     }
 
-    private var fire: NSColor { LairColours.of(look).flame }
+    private var fire: NSColor { LairColours.pyro.flame }
 
     private func burst(_ strength: Float = 1) {
-        effects.emitterCells = [Spark.cell(.dot, fire, speed: 70, life: 1.3, rate: 40 * strength), Spark.cell(Spark.shape(look), fire.mixed(0.4, with: .white), speed: 60, life: 1.4, rate: 18 * strength, scale: 0.4)]
+        effects.emitterCells = [Spark.cell(.dot, fire, speed: 70, life: 1.3, rate: 40 * strength), Spark.cell(.dot, fire.mixed(0.4, with: .white), speed: 60, life: 1.4, rate: 18 * strength, scale: 0.4)]
         effects.birthRate = 1
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.9 * Double(strength)) { [weak self] in self?.effects.birthRate = 0 }
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.4) { [weak self] in self?.updateEffect() }

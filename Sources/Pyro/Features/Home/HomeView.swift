@@ -12,7 +12,7 @@ struct HomeView: View {
                 scene
                 VStack(alignment: .leading, spacing: 32) {
                     thisMac
-                    HStack(alignment: .top, spacing: 32) { week; nextEgg }
+                    HStack(alignment: .top, spacing: 32) { week; nextReward }
                     shortcuts
                 }
                 .padding(.horizontal, Design.gutter)
@@ -27,10 +27,10 @@ struct HomeView: View {
     // MARK: The scene
 
     private var scene: some View {
-        let look = Lair.shared.dragon, c = LairColours.of(look)
+        let c = LairColours.pyro
         return ZStack(alignment: .bottomLeading) {
-            LairScene(look: look, ledge: 0.17, moon: UnitPoint(x: 0.76, y: 0.45))
-            Motes(look: look)
+            LairScene(ledge: 0.17, moon: UnitPoint(x: 0.76, y: 0.45))
+            Motes()
             HStack(alignment: .bottom, spacing: 20) {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(greeting).font(Design.title(38)).accessibilityAddTraits(.isHeader)
@@ -38,7 +38,7 @@ struct HomeView: View {
                         .fixedSize(horizontal: false, vertical: true).contentTransition(.opacity)
                     Group {
                         if model.focus.isActive { Button("Show timer") { model.section = .focus } }
-                        else if let egg = model.dragons.waiting.first { Button("See who is hatching") { model.section = .dragon }.accessibilityHint("\(egg.title)’s egg is ready") }
+                        else if !model.dragons.new.isEmpty { Button("Try it on") { model.section = .dragon } }
                         else { Button("Focus for \(Prefs.focusMinutes) minutes") { model.startFocus(.focus); cheers += 1 } }
                     }
                     .buttonStyle(.ember).padding(.top, 8)
@@ -47,7 +47,7 @@ struct HomeView: View {
                 .frame(maxWidth: 330, alignment: .leading)
                 .padding(.bottom, 74)
                 Spacer(minLength: 0)
-                LivingDragon(pose: model.focus.isActive ? "reading" : model.dragonMood == .sleepy ? "sleeping" : "idle", look: look, cheers: cheers)
+                LivingDragon(pose: model.focus.isActive ? "reading" : model.dragonMood == .sleepy ? "sleeping" : "idle", cheers: cheers)
                     .frame(width: 270, height: 216)
                     .overlay { Color.clear.contentShape(Rectangle()).onTapGesture(perform: greet) }
                     .padding(.bottom, 30).padding(.trailing, 12)
@@ -62,7 +62,7 @@ struct HomeView: View {
 
     private func greet() {
         cheers += 1
-        withAnimation(.easeOut(duration: 0.2)) { saying = (model.dragonMood.greetings + Lair.shared.dragon.sayings).filter { $0 != saying }.randomElement() }
+        withAnimation(.easeOut(duration: 0.2)) { saying = (model.dragonMood.greetings + PyroVoice.sayings).filter { $0 != saying }.randomElement() }
     }
 
     private var greeting: String {
@@ -75,7 +75,7 @@ struct HomeView: View {
 
     private var headline: String {
         if model.focus.isActive { return "\(model.focus.phase.title), \(model.focus.display) left." }
-        if !model.dragons.waiting.isEmpty { return "One of the eggs is moving." }
+        if let new = model.dragons.new.last { return "\(model.dragonName) has earned the \(new.title.lowercased())." }
         let done = model.focus.completedToday
         if done == 0 { return "\(model.dragonName) is ready when you are." }
         return "\(done.counted("session")) done today. \(model.dragonMood.line)"
@@ -120,19 +120,19 @@ struct HomeView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    @ViewBuilder private var nextEgg: some View {
+    @ViewBuilder private var nextReward: some View {
         let p = model.dragonProgress
         Button { model.section = .dragon } label: {
             HStack(spacing: 18) {
-                if let egg = model.dragons.waiting.first ?? p.nextDragon {
-                    EggView(look: egg, growth: p.growth(egg)).frame(height: 92).accessibilityHidden(true)
+                if let item = model.dragons.new.last ?? p.next {
+                    AccessoryImage(item: item, earned: p.has(item)).frame(width: 92, height: 92).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 4) {
-                        Heading(p.has(egg) ? "Ready to hatch" : "\(egg.title)’s egg")
-                        Text(egg.eggHint).font(.system(size: 12.5)).foregroundStyle(Design.soft).fixedSize(horizontal: false, vertical: true)
-                        Text(p.has(egg) ? "Open Dragons to meet it." : "\(p.remaining(egg).counted("more session", "more sessions")).").font(.system(size: 12.5, weight: .medium)).foregroundStyle(Design.text)
+                        Heading(p.has(item) ? "New: \(item.title.lowercased())" : "Next: \(item.title.lowercased())")
+                        Text(item.detail).font(.system(size: 12.5)).foregroundStyle(Design.soft).fixedSize(horizontal: false, vertical: true)
+                        Text(p.has(item) ? "Open Pyro to put it on." : "\(p.remaining(item).counted("more session", "more sessions")).").font(.system(size: 12.5, weight: .medium)).foregroundStyle(Design.text)
                     }
                 } else {
-                    VStack(alignment: .leading, spacing: 4) { Heading("Every dragon is home"); Text("All six eggs have hatched.").font(.system(size: 12.5)).foregroundStyle(Design.soft) }
+                    VStack(alignment: .leading, spacing: 4) { Heading("The wardrobe is full"); Text("\(model.dragonName) has earned all \(Accessory.allCases.count) accessories.").font(.system(size: 12.5)).foregroundStyle(Design.soft) }
                 }
                 Spacer(minLength: 0)
             }

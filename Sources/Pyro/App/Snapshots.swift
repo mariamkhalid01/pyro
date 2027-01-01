@@ -16,7 +16,7 @@ enum Snapshots {
             UserDefaults.standard.set(true, forKey: Prefs.Key.onboarded)
             if ProcessInfo.processInfo.environment["PYRO_LIGHT"] != nil { Appearance.light.apply() }
             windows.showMain()
-            windows.mainWindow?.setContentSize(NSSize(width: 1080, height: 720))
+            windows.mainWindow?.setContentSize(ProcessInfo.processInfo.environment["PYRO_SMALL"] == nil ? NSSize(width: 1080, height: 720) : windows.mainWindow?.contentMinSize ?? .zero)
             // Point scans at a prepared folder, so pictures never show real files.
             if let sample = ProcessInfo.processInfo.environment["PYRO_SCAN"] {
                 let home = sample == "home" ? NSHomeDirectory() : sample
@@ -68,7 +68,7 @@ enum Snapshots {
         func wrap(_ v: some View) -> AnyView { AnyView(v.environment(model).environment(\.colorScheme, ProcessInfo.processInfo.environment["PYRO_LIGHT"] == nil ? .dark : .light)) }
         let day = Celebration(id: "birthday", title: "Happy birthday, Alex!", message: BirthdayPlan().celebration.message)
         return [("x-palette", wrap(PaletteView())), ("x-settings", wrap(SettingsView())), ("x-birthday", wrap(SettingsView(tab: .birthday))), ("x-onboarding", wrap(OnboardingView {})),
-                ("x-quickpanel", wrap(QuickPanel {})), ("x-celebration", wrap(CelebrationCard(celebration: day, look: Prefs.dragonLook) {}))]
+                ("x-quickpanel", wrap(QuickPanel {})), ("x-celebration", wrap(CelebrationCard(celebration: day) {}))]
     }
 
     private static func write(_ view: NSView, to url: URL) {
@@ -77,19 +77,19 @@ enum Snapshots {
         try? rep.representation(using: .png, properties: [:])?.write(to: url)
     }
 
-    /// The repainted dragons, their eggs and their landscapes, for the website.
+    /// Pyro in every pose and the accessories by themselves, for the website.
     private static func exportArt(to out: URL) {
-        for look in DragonLook.allCases {
-            for pose in ["idle", "reading", "sleeping", "fire", "flyUp"] {
-                guard let image = DragonArt.image(pose, look: look) else { continue }
-                let rep = NSBitmapImageRep(cgImage: DragonArt.bitmap(image)!)
-                try? rep.representation(using: .png, properties: [:])?.write(to: out.appendingPathComponent("art-\(pose)-\(look.rawValue).png"))
-            }
-            for (name, view) in [("egg", AnyView(EggView(look: look, growth: 1).frame(width: 260, height: 320))), ("scene", AnyView(LairScene(look: look, ledge: 0.12, moon: UnitPoint(x: 0.74, y: 0.42)).frame(width: 1000, height: 560)))] {
-                let r = ImageRenderer(content: view); r.scale = 2
-                if let image = r.cgImage { try? NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])?.write(to: out.appendingPathComponent("art-\(name)-\(look.rawValue).png")) }
-            }
+        func save(_ image: CGImage?, _ name: String) {
+            guard let image else { return }
+            try? NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])?.write(to: out.appendingPathComponent("art-\(name).png"))
         }
+        for pose in Pose.all.keys {
+            save(DragonArt.bitmap(DragonArt.dressed(pose, [])), pose)
+            for item in Accessory.allCases { save(DragonArt.layer(pose, item), "\(pose)-\(item.rawValue)") }
+        }
+        for item in Accessory.allCases { save(DragonArt.bitmap(DragonArt.item(item)), "item-\(item.rawValue)") }
+        let r = ImageRenderer(content: LairScene(ledge: 0.12, moon: UnitPoint(x: 0.74, y: 0.42)).frame(width: 1000, height: 560)); r.scale = 2
+        save(r.cgImage, "scene")
     }
 
     // MARK: Rehearsal
@@ -103,7 +103,7 @@ enum Snapshots {
         Task {
             print("before:", front(), "due:", model.celebrations.birthday.isDue(at: Date()))
             let start = Date()
-            for n in 0..<14 {
+            for n in 0..<(model.celebrations.birthday.isDue(at: Date()) ? 14 : 4) {
                 try? await Task.sleep(for: .milliseconds(1500))
                 let sky = NSApp.windows.first { $0.isVisible && $0.frame.size == NSScreen.main?.frame.size }
                 let t = Int(Date().timeIntervalSince(start) * 10)
@@ -114,14 +114,25 @@ enum Snapshots {
             model.section = .dragon; windows.showMain()
             try? await Task.sleep(for: .seconds(2))
             guard let w = windows.mainWindow else { return NSApp.terminate(nil) }
-            print("waiting:", model.dragons.waiting.map(\.title))
-            photograph(w, out.appendingPathComponent("hatch-0.png"))
-            let spot = ProcessInfo.processInfo.environment["PYRO_CLICK"]?.split(separator: ",").compactMap { Double($0) } ?? [300, 265]
-            for kind in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
-                if let e = NSEvent.mouseEvent(with: kind, location: NSPoint(x: spot[0], y: w.frame.height - spot[1]), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: w.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1) { w.sendEvent(e) }
+            print("new:", model.dragons.new.map(\.title), "wearing:", model.dragons.worn.map(\.title))
+            photograph(w, out.appendingPathComponent("wear-0.png"))
+            // Each click is "x,y" from the top left of the window, separated by spaces.
+            let spots = (ProcessInfo.processInfo.environment["PYRO_CLICK"] ?? "388,444").split(separator: " ").map { $0.split(separator: ",").compactMap { Double($0) } }
+            for (n, spot) in spots.enumerated() {
+                for kind in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                    if let e = NSEvent.mouseEvent(with: kind, location: NSPoint(x: spot[0], y: w.frame.height - spot[1]), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: w.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1) { w.sendEvent(e) }
+                }
+                try? await Task.sleep(for: .milliseconds(1300))
+                photograph(w, out.appendingPathComponent("wear-\(n + 1).png"))
             }
-            for n in 1...9 { try? await Task.sleep(for: .milliseconds(380)); photograph(w, out.appendingPathComponent("hatch-\(n).png")) }
-            print("waiting after:", model.dragons.waiting.map(\.title))
+            model.companion.say("Hello!")
+            try? await Task.sleep(for: .milliseconds(500))
+            for (n, desk) in NSApp.windows.filter({ $0 is DinoPanel && $0.isVisible }).enumerated() { photograph(desk, out.appendingPathComponent("desk-\(n).png")) }
+            model.startFocus(.focus)
+            try? await Task.sleep(for: .seconds(1))
+            for (n, desk) in NSApp.windows.filter({ $0 is DinoPanel && $0.isVisible }).enumerated() { photograph(desk, out.appendingPathComponent("desk-focus-\(n).png")) }
+            model.focus.cancel()
+            print("new after:", model.dragons.new.map(\.title), "wearing:", model.dragons.worn.map(\.title))
             NSApp.terminate(nil)
         }
     }
@@ -130,7 +141,7 @@ enum Snapshots {
     private static func photograph(_ w: NSWindow, _ url: URL) {
         typealias Capture = @convention(c) (CGRect, UInt32, UInt32, UInt32) -> Unmanaged<CGImage>?
         guard let f = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGWindowListCreateImage") else { return }
-        guard let image = unsafeBitCast(f, to: Capture.self)(.null, 8, UInt32(w.windowNumber), 1 << 4 | 1)?.takeRetainedValue() else { print("no picture"); return }
+        guard let image = unsafeBitCast(f, to: Capture.self)(.null, 8, UInt32(w.windowNumber), 1 << 3 | 1)?.takeRetainedValue() else { print("no picture"); return }
         try? NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])?.write(to: url)
     }
 }

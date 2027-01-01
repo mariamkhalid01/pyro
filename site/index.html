@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-look="ember">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="img/icon.png">
 <link rel="apple-touch-icon" href="img/icon.png">
-<link rel="preload" as="image" href="img/flyUp-ember.webp">
+<link rel="preload" as="image" href="img/flyUp.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@400..700&family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
@@ -25,7 +25,7 @@
 <header class="bar">
   <a class="name" href="#top">Pyro</a>
   <nav aria-label="Main">
-    <a href="#dragons">Dragons</a>
+    <a href="#wardrobe">Wardrobe</a>
     <a href="#tools">Tools</a>
     <a href="#safety">Safety</a>
     <a href="#faq">Questions</a>
@@ -43,24 +43,27 @@
     </div>
     <div class="hoard" aria-hidden="true">
       <div class="coins" id="coins"></div>
-      <img class="fly" data-pose="flyUp" src="img/flyUp-ember.webp" alt="" width="830" height="996">
-      <img class="sit" data-pose="idle" src="img/idle-ember.webp" alt="" width="640" height="530">
+      <span class="pyro fly" data-pose="flyUp"><img src="img/flyUp.webp" alt="" width="830" height="996"></span>
+      <span class="pyro sit" data-pose="idle"><img src="img/idle.webp" alt="" width="640" height="530"></span>
       <p class="caption" id="caption"></p>
     </div>
   </section>
 
-  <section class="dragons" id="dragons">
-    <div class="lead">
-      <h2>Finish your work, hatch a dragon</h2>
-      <p>Pyro is yours from the start. Five more eggs hatch as you finish focus sessions, and the whole app takes on the colours of whoever is on duty. Miss a day and nothing happens: dragons are patient. Here the eggs are ready now, so pick one.</p>
+  <section class="wardrobe" id="wardrobe">
+    <div class="fitting">
+      <div>
+        <h2>Finish your work, dress the dragon</h2>
+        <p>Every few focus sessions Pyro earns something new to wear, and he keeps it. Miss a day and nothing happens: dragons are patient. Here the whole wardrobe is open, so try something on him.</p>
+        <p class="says" id="says" aria-live="polite"></p>
+      </div>
+      <span class="pyro" id="model" data-pose="idle"><img src="img/idle.webp" alt="Pyro, a small red dragon, waiting to be dressed" width="640" height="530" loading="lazy"></span>
     </div>
-    <div class="looks" id="looks" role="radiogroup" aria-label="Dragons"></div>
-    <p class="says" id="says" aria-live="polite"></p>
-    <img class="app" id="app" data-pose="app-home" src="img/app-home-ember.webp" alt="Pyro's Home page, with the dragon, today's focus, this Mac's storage and the next egg" width="1600" height="1067" loading="lazy">
+    <div class="shelf" id="shelf" role="group" aria-label="Things for Pyro to wear"></div>
+    <img class="app" src="img/app-home.webp" alt="Pyro's Home page, with the dragon in a wizard hat, glasses and a scarf, today's focus, this Mac's storage and what he earns next" width="1600" height="1067" loading="lazy">
   </section>
 
   <section class="story" id="story">
-    <img data-pose="reading" src="img/reading-ember.webp" alt="The dragon lying down with a book" width="640" height="387" loading="lazy">
+    <span class="pyro" data-pose="reading"><img src="img/reading.webp" alt="The dragon lying down with a book" width="640" height="387" loading="lazy"></span>
     <div>
       <h2>Why a dragon</h2>
       <p>I spend a lot of my life on my laptop. Most of what I need is already out there somewhere: one thing is buried in System Settings, another hides behind a shortcut I never remember, and the rest are ten small apps with ten small icons.</p>
@@ -96,7 +99,7 @@
       <p>Pyro finds caches, old logs, duplicates and apps you forgot about. Then it shows you the list and waits. Nothing goes until you say so.</p>
       <p>What you clear goes to the Trash, and you can put it back from Cleanup history while it’s still there. System folders are off limits. There’s no “free up RAM” button either, because those don’t make a Mac faster.</p>
     </div>
-    <img id="fire" data-pose="fire" src="img/fire-ember.webp" alt="The dragon in flight, breathing fire" width="1000" height="600" loading="lazy">
+    <span class="pyro" data-pose="fire"><img id="fire" src="img/fire.webp" alt="The dragon in flight, breathing fire" width="1000" height="600" loading="lazy"></span>
   </section>
 
   <section class="shots" aria-label="Screenshots">
@@ -130,12 +133,12 @@
 
   <section class="get" id="get">
     <div>
-      <h2>Bring one home</h2>
+      <h2>Bring him home</h2>
       <p>Pyro is free for anything noncommercial. It runs on Apple silicon and Intel Macs with macOS 14 or later.</p>
       <a class="button" href="#after" data-install>Install Pyro</a>
       <p class="fine" id="release">The button downloads the newest version.</p>
     </div>
-    <img data-pose="egg" src="img/egg-ember.webp" alt="A dragon egg" width="260" height="320" loading="lazy">
+    <span class="pyro" data-pose="flyDown"><img src="img/flyDown.webp" alt="Pyro flying in" width="900" height="488" loading="lazy"></span>
   </section>
 
   <section class="faq" id="faq">
@@ -154,7 +157,7 @@
 </main>
 
 <footer>
-  <img data-pose="sleeping" src="img/sleeping-ember.webp" alt="The dragon asleep" width="640" height="483" loading="lazy">
+  <span class="pyro" data-pose="sleeping"><img src="img/sleeping.webp" alt="The dragon asleep" width="640" height="483" loading="lazy"></span>
   <p>Made by someone who loves dragons and should probably close the laptop now.</p>
 </footer>
 </body>

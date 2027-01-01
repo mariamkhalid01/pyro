@@ -16,7 +16,7 @@ Pyro writes to `~/Library/Application Support/Pyro`.
 |---|---|---|
 | `focus-history.json` | Finished sessions, and unfinished ones over a minute | A session ends |
 | `focus-session.json` | The session in progress | It starts, pauses, resumes or ends, and at quit |
-| `dragons.json` | Dragons met, treasure found, and sessions carried over from a cleared history | Any of those changes |
+| `dragons.json` | Accessories seen and worn, treasure found, and sessions carried over from a cleared history | Any of those changes |
 | `birthday.json` | Month, day, name, and which birthdays were celebrated | The settings change or a celebration plays |
 | `routines.json` | Automations | They change or run |
 | `launcher.json` | Sites, apps and folders | They change |

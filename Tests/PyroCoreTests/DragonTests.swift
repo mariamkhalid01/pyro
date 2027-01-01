@@ -3,52 +3,66 @@ import Testing
 @testable import PyroCore
 
 @Suite struct DragonTests {
-    @Test func unlocksArriveOnTime() {
-        #expect(DragonLook.allCases.map(\.sessions) == [0, 3, 10, 25, 50, 100])
-        #expect(DragonProgress(sessions: 2).has(.ember) && !DragonProgress(sessions: 2).has(.moss))
-        #expect(DragonProgress(sessions: 3).has(.moss))
-        #expect(DragonProgress(sessions: 3).hatched == .moss)
-        #expect(DragonProgress(sessions: 4).hatched == nil)
-        #expect(DragonProgress(sessions: 0).hatched == nil)
+    @Test func accessoriesArriveOnTime() {
+        #expect(Accessory.allCases.map(\.sessions) == [1, 3, 6, 10, 18, 25, 50, 100])
+        #expect(DragonProgress(sessions: 0).wardrobe.isEmpty && DragonProgress(sessions: 0).earned == nil)
+        #expect(DragonProgress(sessions: 1).earned == .scarf)
+        #expect(DragonProgress(sessions: 4).earned == nil)
         #expect(DragonProgress(sessions: 15).earnedEffect == .snow)
+        #expect(DragonProgress(sessions: 100).wardrobe == Accessory.allCases && DragonProgress(sessions: 100).next == nil)
     }
 
-    @Test func firstDragonIsPyroButKeepsItsSavedName() throws {
-        #expect(DragonLook.ember.title == "Pyro")
-        #expect(DragonLook(rawValue: "ember") == .ember)
-        #expect(DragonLook.allCases.map(\.title) == ["Pyro", "Moss", "Frost", "Amethyst", "Gold", "Shadow"])
+    @Test func accessoriesAndEffectsNeverArriveTogether() {
+        #expect(Set(Accessory.allCases.map(\.sessions)).isDisjoint(with: DragonEffect.allCases.map(\.sessions)))
     }
 
-    @Test func eggsGrowTowardsHatching() {
-        let p = DragonProgress(sessions: 5)
-        #expect(p.nextDragon == .frost && p.remaining(.frost) == 5)
-        #expect(abs(p.growth(.frost) - 2.0 / 7) < 0.001)
-        #expect(p.growth(.moss) == 1 && p.growth(.shadow) == 0)
-        #expect(DragonProgress(sessions: 100).nextDragon == nil)
+    @Test func nearnessCountsFromTheLastAccessory() {
+        let p = DragonProgress(sessions: 8)
+        #expect(p.next == .bowTie && p.remaining(.bowTie) == 2)
+        #expect(p.nearness(.bowTie) == 0.5)
+        #expect(p.nearness(.scarf) == 1 && p.nearness(.amulet) == 0)
+        #expect(DragonProgress(sessions: 0).nearness(.scarf) == 0)
     }
 
-    @Test func clearingHistoryKeepsDragons() {
+    @Test func onlyOneThingInEachPlace() {
         var r = DragonRecord()
-        #expect(r.waiting(history: 12) == [.moss, .frost])
-        r.carried += 12; r.met.formUnion([.moss, .frost])
-        #expect(r.progress(history: 0).unlocked == [.ember, .moss, .frost])
-        #expect(r.progress(history: 13).hatched == .amethyst)
-        #expect(r.waiting(history: 13) == [.amethyst])
+        r.putOn(.sprout); r.putOn(.glasses); r.putOn(.scarf)
+        #expect(r.worn == [.sprout, .glasses, .scarf])
+        r.putOn(.crown)
+        #expect(r.worn == [.crown, .glasses, .scarf])
+        #expect(r.new(history: 50) == [.bowTie, .wizardHat, .sunglasses])
+        r.takeOff(.glasses)
+        #expect(r.worn == [.crown, .scarf])
+        for place in Accessory.Place.allCases { #expect(Accessory.allCases.contains { $0.place == place }) }
     }
 
-    @Test func treasureIsNeverTakenBack() throws {
+    @Test func clearingHistoryKeepsAccessories() {
+        var r = DragonRecord()
+        #expect(r.new(history: 4) == [.scarf, .sprout])
+        r.see(history: 4); r.putOn(.sprout); r.carried += 4
+        #expect(r.progress(history: 0).wardrobe == [.scarf, .sprout] && r.worn == [.sprout])
+        #expect(r.new(history: 0).isEmpty)
+        #expect(r.progress(history: 2).earned == .glasses && r.new(history: 2) == [.glasses])
+    }
+
+    @Test func treasureIsNeverTakenBack() {
         var r = DragonRecord()
         let first = r.keep([.firstFlame, .cleanCave]), again = r.keep([.firstFlame])
         #expect(first && !again)
         #expect(r.treasure == [.firstFlame, .cleanCave])
-        // A file written before treasure was saved still opens.
-        let old = try JSONDecoder().decode(DragonRecord.self, from: Data(#"{"carried":4,"met":["ember","moss"]}"#.utf8))
-        #expect(old.carried == 4 && old.treasure == nil)
     }
 
-    @Test func upgradingDoesNotRepeatOldUnlocks() {
-        #expect(DragonRecord.upgrading(history: 30).waiting(history: 30).isEmpty)
-        #expect(DragonRecord.upgrading(history: 30).waiting(history: 50) == [.gold])
+    @Test func recordsFromOtherVersionsStillOpen() throws {
+        func open(_ json: String) throws -> DragonRecord { try JSONDecoder().decode(DragonRecord.self, from: Data(json.utf8)) }
+        // From when there were several dragons.
+        let old = try open(#"{"carried":30,"met":["ember","moss"],"treasure":["firstFlame"]}"#)
+        #expect(old.carried == 30 && old.treasure == [.firstFlame] && old.worn.isEmpty)
+        #expect(old.progress(history: 0).wardrobe.contains(.sunglasses))
+        // Something this version has never heard of, and two hats.
+        let odd = try open(#"{"carried":4,"worn":["jetpack","sprout","crown"],"treasure":["unheardOf"]}"#)
+        #expect(odd.worn == [.crown] && odd.treasure.isEmpty && odd.carried == 4)
+        var r = DragonRecord(); r.carried = 7; r.putOn(.glasses); r.see(history: 0); _ = r.keep([.tenHours])
+        #expect(try JSONDecoder().decode(DragonRecord.self, from: JSONEncoder().encode(r)) == r)
     }
 
     @Test func moodFollowsTheDay() {

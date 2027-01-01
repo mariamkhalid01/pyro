@@ -8,7 +8,7 @@ This guide is for people using Pyro. If you want to change how it works, read th
 - [First launch](#first-launch)
 - [Finding your way around](#finding-your-way-around)
 - [Focus sessions](#focus-sessions)
-- [The dragons](#the-dragons)
+- [Pyro and his wardrobe](#pyro-and-his-wardrobe)
 - [Your birthday](#your-birthday)
 - [Find and paste](#find-and-paste)
 - [Shortcuts and automations](#shortcuts-and-automations)
@@ -54,7 +54,7 @@ You do this once for each version you install. Everything Pyro does can be read 
 
 ### Updating
 
-Pyro does not update itself and never checks for updates, because it makes no network requests. Look at the Releases page now and then. To update, quit Pyro, drag the new version onto Applications and choose **Replace**. Your dragons, history and settings stay, because they are stored separately.
+Pyro does not update itself and never checks for updates, because it makes no network requests. Look at the Releases page now and then. To update, quit Pyro, drag the new version onto Applications and choose **Replace**. Your dragon, history and settings stay, because they are stored separately.
 
 After an update macOS may ask for permissions again. If one is switched on in System Settings but Pyro says it is missing, see [When something goes wrong](#a-permission-is-on-but-pyro-says-it-is-off).
 
@@ -80,7 +80,7 @@ The sidebar has eight places. Some hold several related pages, shown as tabs acr
 |---|---|
 | Home | Your day, your dragon and quick starts |
 | Focus | Timer, streak and history |
-| Dragons | Your collection |
+| Pyro | Your dragon and his wardrobe |
 | Find and paste | Launcher, Clipboard, Snippets |
 | Shortcuts | Quick actions, Automations, Windows |
 | Files and text | Rename files, Images, Text tools |
@@ -111,29 +111,31 @@ The page also shows today's total, your streak and the last 14 days. A streak co
 
 Change lengths, the sound, automatic breaks and break reminders in **Settings, Focus**. **Break reminders** are for when you are not using the timer: Pyro suggests a pause after a stretch of time at the Mac. They are off until you turn them on.
 
-## The dragons
+## Pyro and his wardrobe
 
-![The collection](images/dragon.webp)
+![Pyro in a wizard hat, glasses and a scarf](images/dragon.webp)
 
-Pyro is with you from the start. Five more eggs are waiting, and each hatches after a number of finished focus sessions.
+Pyro is with you from the start. As you finish focus sessions, he earns things to wear.
 
-| Dragon | Finished sessions | Who they are |
+| Accessory | Finished sessions | Where it goes |
 |---|---|---|
-| Pyro | From the start | The eager one |
-| Moss | 3 | The gentle one |
-| Frost | 10 | The precise one |
-| Amethyst | 25 | The dreamer |
-| Gold | 50 | The proud one |
-| Shadow | 100 | The quiet one |
+| Woolly scarf | 1 | Neck |
+| Lucky sprout | 3 | Head |
+| Reading glasses | 6 | Eyes |
+| Bow tie | 10 | Neck |
+| Wizard hat | 18 | Head |
+| Sunglasses | 25 | Eyes |
+| Golden crown | 50 | Head |
+| Moonstone amulet | 100 | Neck |
 
-Eggs crack a little more as their day gets closer. When one is ready, open **Dragons** and press **Hatch the egg**.
+Open **Pyro** and press something on the shelf to put it on him. Press it again to take it off. He can wear one thing in each place, so a hat, glasses and a scarf go together. He wears them everywhere: in the app, on your desktop and while he sleeps.
 
-- **Put a dragon on duty** to make it your desktop dragon. Pyro takes on its colours. To keep the original colours, turn off **Dress the app to match**.
-- **Each dragon moves and talks in its own way.** Pyro hops, Frost shivers, Amethyst floats, and Shadow fades in and out.
+- **Something new** is marked with a dot beside **Pyro** in the sidebar.
+- **Something you have not earned yet** is only an outline. Press it to see how many sessions are left.
 - **Effects** such as embers, snow and stars arrive after 5, 15 and 35 sessions.
 - **Treasure** is a set of eight small keepsakes, for things like your first session or focusing for an hour.
 
-Nothing is ever taken away. Missing days does not matter, and clearing your focus history keeps your dragons and treasure.
+Nothing is ever taken away. Missing days does not matter, and clearing your focus history keeps everything Pyro has earned.
 
 ### The dragon on your desktop
 
@@ -144,7 +146,7 @@ Nothing is ever taken away. Missing days does not matter, and clearing your focu
 | Drag | It moves, and stays where you put it |
 | Right-click | A menu opens, with naps, summoning and hiding |
 
-Name it, resize it, calm its movements or send it behind your windows from the **Dragons** page. To hide it, choose **Hide the dragon** in the menu bar. If you lose it, choose **Reset position**.
+Name it, resize it, calm its movements or send it behind your windows from the **Pyro** page. To hide it, choose **Hide the dragon** in the menu bar. If you lose it, choose **Reset position**.
 
 If **Reduce motion** is on in your Mac's Accessibility settings, the dragon stays still.
 
@@ -427,11 +429,11 @@ Check that Pyro was open that day, that the date is right and that **Celebrate m
 2. Quit Pyro from its menu bar menu.
 3. Drag Pyro from Applications to the Trash.
 
-That leaves your history and dragons in case you come back. To remove those too, choose **Go, Go to Folder** in Finder and put each of these in the Trash:
+That leaves your history and your dragon’s wardrobe in case you come back. To remove those too, choose **Go, Go to Folder** in Finder and put each of these in the Trash:
 
 ```
 ~/Library/Application Support/Pyro
 ~/Library/Preferences/com.pyro.desktop.plist
 ```
 
-Removing the first one deletes your dragons and history for good once you empty the Trash. You can also remove Pyro from the lists in **System Settings, Privacy & Security**.
+Removing the first one deletes your history and everything Pyro has earned for good once you empty the Trash. You can also remove Pyro from the lists in **System Settings, Privacy & Security**.

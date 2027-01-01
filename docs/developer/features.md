@@ -71,27 +71,28 @@ Off by default. Every 30 seconds it asks macOS how long ago the last input was, 
 
 The dragon is a `DinoPanel`, a clear window that can never take the keyboard and appears on every space. `DinoView` draws it with Core Animation: a picture layer plus a particle layer. Poses change with the mood and the session.
 
-Movements are short animations separated by rests of 7 to 15 seconds, not a constant loop. `signature()` holds the movement that only that dragon makes. After about 90 quiet seconds it falls asleep. All movement stops when the dragon is hidden or Reduce motion is on.
+Movements are short animations separated by rests of 7 to 15 seconds, not a constant loop. After about 90 quiet seconds it falls asleep. All movement stops when the dragon is hidden or Reduce motion is on.
 
-`DragonArt` repaints one set of drawings for each dragon, pixel by pixel. Scales, wings, horns, fire and eyes each get their own colour, and `Finery` adds a crown, leaf, icicles or crystals. Results are cached, so each picture is painted once.
+`DragonArt` draws accessories on top of the pictures in `Art/`, which never change. `Pose` in `Finery.swift` says where the head, eyes and neck are in each picture, and `Finery` draws each accessory there. Neckwear goes on first, then the parts of Pyro in front of his neck, then glasses, then the hat. Results are cached.
+
+A dressed picture has a margin of 30% on every side, so that a tall hat is not cut off. `DragonImage` and `DinoView` size Pyro by the plain picture and let the margin hang over, so a hat never makes him smaller. The desktop panel is a little taller than he is for the same reason.
 
 `DragonEntrance` in `Summon.swift` is the arrival flight, a single path across the screen in a window that lets clicks through.
 
-## Dragon collection
+## Accessories
 
-**Files:** `PyroCore/Companion/Dragon.swift`, `Pyro/Character/DragonKeeper.swift`, `LivingDragon.swift`, `Pyro/Features/Dragon/DragonView.swift`, `Pyro/Design/LairScene.swift`
+**Files:** `PyroCore/Companion/Dragon.swift`, `Pyro/Character/DragonKeeper.swift`, `Finery.swift`, `Pyro/Features/Dragon/DragonView.swift`
 
-`DragonLook` holds each dragon's price in sessions and all its words. `DragonProgress` answers questions about a number of sessions: which dragons are earned, which is next, how grown an egg is.
+`Accessory` holds each item's price in sessions, its place and its words. `DragonProgress` answers questions about a number of sessions: what is earned, what is next, how close it is.
 
 `DragonRecord` is what gets saved:
 
-- `met`: dragons whose egg has been opened. A dragon that is earned but not met is **waiting**, which shows a dot in the sidebar.
+- `worn`: what Pyro has on. `putOn` removes whatever was in the same place.
+- `seen`: accessories you have been shown. One that is earned but not seen is **new**, which shows a dot in the sidebar until you put it on or leave the page.
 - `carried`: sessions removed from the history that still count. `DragonKeeper.clearHistory()` sets it before clearing.
 - `treasure`: keepsakes found. `Treasure.earned` works them out from the history after each session and cleanup, and they are stored here so that clearing a history loses none.
 
-People updating from version 1 keep what they had: `upgrading(history:)` marks the dragons they had already unlocked as met.
-
-`EggView` and `LairScene` are drawn in code, with no picture files.
+Reading a record skips anything missing or unknown instead of failing, so a file from an older or newer version keeps the sessions it counted. Old sessions count towards accessories.
 
 ## Birthday celebration
 

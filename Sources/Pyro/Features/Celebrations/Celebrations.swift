@@ -55,7 +55,7 @@ final class Celebrations {
     private func play(_ c: Celebration) -> Bool {
         guard !playing, let screen = NSScreen.screens.first(where: { $0.frame.contains(NSEvent.mouseLocation) }) ?? NSScreen.main else { return false }
         playing = true
-        overlay = CelebrationOverlay(c, look: Prefs.dragonLook, on: screen) { [weak self] in self?.playing = false; self?.overlay = nil }
+        overlay = CelebrationOverlay(c, on: screen) { [weak self] in self?.playing = false; self?.overlay = nil }
         return true
     }
 

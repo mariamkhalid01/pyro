@@ -1,7 +1,7 @@
 import Observation
 import PyroCore
 
-/// Remembers which dragons have been earned and met.
+/// Remembers what Pyro has earned and what he is wearing.
 @MainActor @Observable
 final class DragonKeeper {
     private(set) var record: DragonRecord
@@ -10,24 +10,31 @@ final class DragonKeeper {
 
     init(focus: FocusController) {
         self.focus = focus
-        if let saved = store.load() { record = saved } else {
-            record = .upgrading(history: focus.stats.totalCompleted)
-            store.save(record)
-        }
+        record = store.load() ?? DragonRecord()
+        Wardrobe.shared.worn = worn
     }
 
     var progress: DragonProgress { record.progress(history: focus.stats.totalCompleted) }
-    /// Eggs that are ready but have not been opened.
-    var waiting: [DragonLook] { record.waiting(history: focus.stats.totalCompleted) }
+    /// Earned, but not looked at yet.
+    var new: [Accessory] { record.new(history: focus.stats.totalCompleted) }
+    /// Only what has really been earned counts, whatever the file says.
+    var worn: Set<Accessory> { record.worn.filter(progress.has) }
 
-    func meet(_ look: DragonLook) { guard progress.has(look) else { return }; record.met.insert(look); store.save(record) }
+    func putOn(_ item: Accessory) { guard progress.has(item) else { return }; change { $0.putOn(item) } }
+    func takeOff(_ item: Accessory) { change { $0.takeOff(item) } }
+    func seeAll() { guard !new.isEmpty else { return }; let n = focus.stats.totalCompleted; change { $0.see(history: n) } }
+    func keep(_ found: Set<Treasure>) { var r = record; if r.keep(found) { change { _ = $0.keep(found) } } }
 
-    func keep(_ found: Set<Treasure>) { if record.keep(found) { store.save(record) } }
-
-    /// Clears the focus history but keeps every session counted towards the dragons.
+    /// Clears the focus history but keeps every session counted towards the accessories.
     func clearHistory() {
-        record.carried = progress.sessions
-        store.save(record)
+        let total = progress.sessions
+        change { $0.carried = total }
         focus.clearHistory()
+    }
+
+    private func change(_ edit: (inout DragonRecord) -> Void) {
+        edit(&record)
+        store.save(record)
+        if Wardrobe.shared.worn != worn { Wardrobe.shared.worn = worn }
     }
 }

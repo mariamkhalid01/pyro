@@ -17,7 +17,6 @@ struct RootView: View {
         }
         .ignoresSafeArea(.container, edges: .top)
         .animation(still ? nil : .easeOut(duration: 0.16), value: model.section)
-        .animation(still ? nil : .easeInOut(duration: 0.5), value: Lair.shared.look)
         .pyroStyle()
         .sheet(isPresented: Binding(get: { !onboarded }, set: { onboarded = !$0 })) {
             OnboardingView { onboarded = true }.environment(model)
@@ -69,8 +68,8 @@ private struct SidebarItem: View {
                 Spacer(minLength: 4)
                 if hub == .focus, model.focus.isActive {
                     Text(model.focus.display).font(.system(size: 12)).monospacedDigit().foregroundStyle(Design.soft)
-                } else if hub == .dragons, !model.dragons.waiting.isEmpty {
-                    Circle().fill(Design.accent).frame(width: 8, height: 8).accessibilityLabel("An egg is ready to hatch")
+                } else if hub == .dragons, !model.dragons.new.isEmpty {
+                    Circle().fill(Design.accent).frame(width: 8, height: 8).accessibilityLabel("Pyro has something new to wear")
                 }
             }
             .padding(.horizontal, 10).frame(height: 34)
@@ -91,25 +90,22 @@ private struct SidebarItem: View {
     }
 }
 
-/// The dragon keeps you company at the bottom of the sidebar, and shows whatever matters now: the timer, or the next egg.
+/// The dragon keeps you company at the bottom of the sidebar, and shows whatever matters now: the timer, or what he earns next.
 private struct Nest: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        let focus = model.focus, waiting = model.dragons.waiting.first, next = model.dragonProgress.nextDragon
+        let focus = model.focus, new = model.dragons.new.last, next = model.dragonProgress.next
         Button { model.section = focus.isActive ? .focus : .dragon } label: {
             VStack(alignment: .leading, spacing: 0) {
-                Group {
-                    if !focus.isActive, let egg = waiting ?? next { EggView(look: egg, growth: model.dragonProgress.growth(egg)) }
-                    else { DragonImage(name: !focus.isActive ? "idle" : focus.phase == .focus ? "reading" : "sleeping") }
-                }
-                .frame(height: 84).frame(maxWidth: .infinity).padding(.bottom, 8).accessibilityHidden(true)
+                DragonImage(name: !focus.isActive ? "idle" : focus.phase == .focus ? "reading" : "sleeping")
+                .frame(height: 84).padding(.top, 8).frame(maxWidth: .infinity).padding(.bottom, 8).accessibilityHidden(true)
                 if focus.isActive {
                     line(focus.label.isEmpty ? focus.phase.title : focus.label, focus.isPaused ? "Paused at \(focus.display)" : "\(focus.display) left", 1 - focus.fractionRemaining)
-                } else if let waiting {
-                    line("An egg is moving", "Go and see \(waiting == .shadow ? "what" : "who") it is", 1)
+                } else if let new {
+                    line("New: \(new.title.lowercased())", "Go and try it on", 1)
                 } else if let next {
-                    line("\(next.title)’s egg", "\(model.dragonProgress.remaining(next).counted("session")) to go", model.dragonProgress.growth(next))
+                    line("Next: \(next.title.lowercased())", "\(model.dragonProgress.remaining(next).counted("session")) to go", model.dragonProgress.nearness(next))
                 } else {
                     line(model.dragonName, model.dragonMood.line, nil)
                 }

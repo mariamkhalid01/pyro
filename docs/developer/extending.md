@@ -40,14 +40,14 @@ Add a case to `TextTool`, place it in `groups` and handle it in `run`. Throw `Pr
 
 Add a case to `RoutineStep` or `RoutineTrigger`, handle it in `Automations.perform` or call `fire` where the event happens, and give it an editor in `AutomationsView`. Older versions cannot read the new case, so note it in the release text.
 
-## A dragon
+## An accessory
 
-1. Add a case to `DragonLook`, with its price, words and hints.
-2. Add colours in `LairColours` (`Theme.swift`) and paint in `DragonArt.swift`.
-3. Add its egg in `EggView`, its landscape in `LairScene`, its particle in `Spark.shape` and its movement in `DinoView.signature`.
-4. Check the contrast of text on its colours in both appearances.
+1. Add a case to `Accessory`, with its place, price and words.
+2. Draw it in `Finery`. Hats are drawn around the crown of the head, glasses around `pose.eyes`, and neckwear along `pose.neck`, so it fits all six pictures without further work.
+3. Look at it in every pose. `PYRO_ART` exports them.
+4. For the website, add it to the `wardrobe` list in `site/main.js`, with its pictures in `site/img/wear`.
 
-Prices must go up in the order of the cases, because `DragonProgress.nextDragon` depends on it. Do not raise an existing price: people would lose a dragon they had.
+Prices must go up in the order of the cases, because `DragonProgress.next` depends on it, and must differ from the prices of effects. Do not raise an existing price: people would lose something they had.
 
 ## A celebration
 

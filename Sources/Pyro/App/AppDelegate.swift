@@ -10,7 +10,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         Prefs.registerDefaults()
         (UserDefaults.standard.string(forKey: Prefs.Key.appearance).flatMap(Appearance.init) ?? .dark).apply()
-        Lair.shared.refresh()
         model = AppModel()
         windows = Windows(model: model)
         model.openWindow = { [unowned self] in windows.showMain() }

@@ -1,104 +1,81 @@
 import Foundation
 
-/// One of the six dragons, hatched by finishing focus sessions.
-public enum DragonLook: String, CaseIterable, Identifiable, Codable, Sendable {
-    case ember, moss, frost, amethyst, gold, shadow
+/// Something for Pyro to wear, earned by finishing focus sessions.
+public enum Accessory: String, CaseIterable, Identifiable, Codable, Sendable {
+    case scarf, sprout, glasses, bowTie, wizardHat, sunglasses, crown, amulet
     public var id: String { rawValue }
 
-    /// The first dragon is Pyro. It is still saved as "ember", so records made before the name changed keep working.
-    public var title: String { self == .ember ? "Pyro" : rawValue.capitalized }
+    /// Where it goes. Pyro wears one thing in each place, so a hat, glasses and a scarf all go together.
+    public enum Place: String, CaseIterable, Sendable { case head, eyes, neck }
+
+    public var place: Place {
+        switch self {
+        case .sprout, .wizardHat, .crown: return .head
+        case .glasses, .sunglasses: return .eyes
+        case .scarf, .bowTie, .amulet: return .neck
+        }
+    }
 
     /// Finished focus sessions needed.
     public var sessions: Int {
         switch self {
-        case .ember: return 0
-        case .moss: return 3
-        case .frost: return 10
-        case .amethyst: return 25
-        case .gold: return 50
-        case .shadow: return 100
+        case .scarf: return 1
+        case .sprout: return 3
+        case .glasses: return 6
+        case .bowTie: return 10
+        case .wizardHat: return 18
+        case .sunglasses: return 25
+        case .crown: return 50
+        case .amulet: return 100
         }
     }
 
-    /// A few words on who this is.
-    public var epithet: String {
+    public var title: String {
         switch self {
-        case .ember: return "The eager one"
-        case .moss: return "The gentle one"
-        case .frost: return "The precise one"
-        case .amethyst: return "The dreamer"
-        case .gold: return "The proud one"
-        case .shadow: return "The quiet one"
+        case .scarf: return "Woolly scarf"
+        case .sprout: return "Lucky sprout"
+        case .glasses: return "Reading glasses"
+        case .bowTie: return "Bow tie"
+        case .wizardHat: return "Wizard hat"
+        case .sunglasses: return "Sunglasses"
+        case .crown: return "Golden crown"
+        case .amulet: return "Moonstone amulet"
         }
     }
 
-    public var story: String {
+    public var detail: String {
         switch self {
-        case .ember: return "First out of the shell and first to every job. Hops when excited, which is always."
-        case .moss: return "Naps in sunny spots, grows a leaf for every kindness, and has never once hurried."
-        case .frost: return "Keeps a tidy cave and a tidier schedule. Shivers with joy at an empty inbox."
-        case .amethyst: return "Floats a little when nobody is looking. Collects crystals and half-finished ideas."
-        case .gold: return "Wears the crown to breakfast. Believes every finished task deserves a fanfare."
-        case .shadow: return "Arrives without a sound and stays up late with you. The rarest company there is."
+        case .scarf: return "Warm, though a dragon hardly needs it."
+        case .sprout: return "It grew there overnight. He waters it."
+        case .glasses: return "For the small print in very large books."
+        case .bowTie: return "For meetings, and for feeling ready for them."
+        case .wizardHat: return "Helps with thinking. Possibly magic."
+        case .sunglasses: return "For looking at his own fire."
+        case .crown: return "For fifty finished sessions, and a little pride."
+        case .amulet: return "Moonlight set in silver, for a hundred sessions."
         }
     }
 
-    /// What you can tell about the egg from outside.
-    public var eggHint: String {
+    /// What Pyro says when you put it on him.
+    public var line: String {
         switch self {
-        case .ember: return "Warm to the touch."
-        case .moss: return "There is a leaf growing out of it."
-        case .frost: return "The nest around it has frozen."
-        case .amethyst: return "It hums, and it will not stay on the ground."
-        case .gold: return "Something inside is tapping out a fanfare."
-        case .shadow: return "You cannot remember putting it here."
+        case .scarf: return "Cosy! Is this for me?"
+        case .sprout: return "Careful, it's still growing."
+        case .glasses: return "Oh! Everything has edges."
+        case .bowTie: return "I feel very official."
+        case .wizardHat: return "I know at least one spell."
+        case .sunglasses: return "Too bright in here. It's me."
+        case .crown: return "You may begin."
+        case .amulet: return "It hums when you work."
         }
     }
+}
 
-    /// Things only this dragon says when you click it.
-    public var sayings: [String] {
-        switch self {
-        case .ember: return ["Ready! What are we doing?", "I lit the kettle. And a curtain.", "Again! Again!"]
-        case .moss: return ["No rush.", "Have you had some water?", "I grew this leaf for you."]
-        case .frost: return ["Everything is in order.", "One thing at a time.", "Cool head, warm heart."]
-        case .amethyst: return ["I had the strangest idea.", "Was I floating again?", "Look how the light bends."]
-        case .gold: return ["You may begin.", "Splendid, as expected.", "Do mind the crown."]
-        case .shadow: return ["…", "I was here the whole time.", "Quiet is good."]
-        }
-    }
-
-    public var focusLine: String {
-        switch self {
-        case .ember: return "Yes! Let's go!"
-        case .moss: return "Slow and steady."
-        case .frost: return "Timer set. Begin."
-        case .amethyst: return "Off we drift."
-        case .gold: return "Make it glorious."
-        case .shadow: return "I'll keep watch."
-        }
-    }
-
-    public var finishLine: String {
-        switch self {
-        case .ember: return "We did it! Again?"
-        case .moss: return "Lovely work. Stretch those wings."
-        case .frost: return "Exactly on time."
-        case .amethyst: return "Back already? That was beautiful."
-        case .gold: return "Sound the trumpets!"
-        case .shadow: return "Well done."
-        }
-    }
-
-    public var hatchLine: String {
-        switch self {
-        case .ember: return "Hello! Hello! Hello!"
-        case .moss: return "Oh. Hello there."
-        case .frost: return "You are right on schedule."
-        case .amethyst: return "I dreamt about you."
-        case .gold: return "You may applaud."
-        case .shadow: return "You found me."
-        }
-    }
+/// What Pyro says.
+public enum PyroVoice {
+    public static let sayings = ["Ready! What are we doing?", "I lit the kettle. And a curtain.", "Again! Again!", "Have you had some water?", "One thing at a time."]
+    public static let focusLine = "Yes! Let's go!"
+    public static let finishLine = "We did it! Again?"
 }
 
 public enum DragonEffect: String, CaseIterable, Identifiable, Codable, Sendable {
@@ -112,50 +89,62 @@ public struct DragonProgress: Equatable, Sendable {
     public let sessions: Int
     public init(sessions: Int) { self.sessions = sessions }
 
-    public func has(_ look: DragonLook) -> Bool { sessions >= look.sessions }
+    public func has(_ item: Accessory) -> Bool { sessions >= item.sessions }
     public func has(_ effect: DragonEffect) -> Bool { sessions >= effect.sessions }
 
-    /// The dragon that hatches on exactly this many sessions.
-    public var hatched: DragonLook? { DragonLook.allCases.first { $0.sessions > 0 && $0.sessions == sessions } }
+    /// The accessory that arrives on exactly this many sessions.
+    public var earned: Accessory? { Accessory.allCases.first { $0.sessions == sessions } }
     public var earnedEffect: DragonEffect? { DragonEffect.allCases.first { $0.sessions > 0 && $0.sessions == sessions } }
 
-    public var unlocked: [DragonLook] { DragonLook.allCases.filter(has) }
-    public var nextDragon: DragonLook? { DragonLook.allCases.first { !has($0) } }
+    public var wardrobe: [Accessory] { Accessory.allCases.filter(has) }
+    public var next: Accessory? { Accessory.allCases.first { !has($0) } }
 
-    /// How far the egg has come since the dragon before it hatched, from 0 to 1.
-    public func growth(_ look: DragonLook) -> Double {
-        let all = DragonLook.allCases
-        guard !has(look), let i = all.firstIndex(of: look), i > 0 else { return 1 }
-        let from = all[i - 1].sessions
-        return max(0, Double(sessions - from) / Double(look.sessions - from))
+    /// How close an accessory is, counted from the one before it, from 0 to 1.
+    public func nearness(_ item: Accessory) -> Double {
+        guard !has(item) else { return 1 }
+        let from = Accessory.allCases.last { $0.sessions < item.sessions }?.sessions ?? 0
+        return max(0, Double(sessions - from) / Double(item.sessions - from))
     }
-    public func remaining(_ look: DragonLook) -> Int { max(0, look.sessions - sessions) }
+    public func remaining(_ item: Accessory) -> Int { max(0, item.sessions - sessions) }
 }
 
-/// Unlocks are kept apart from the focus history, so clearing one never takes away the other.
+/// Rewards are kept apart from the focus history, so clearing one never takes away the other.
 public struct DragonRecord: Codable, Equatable, Sendable {
     /// Finished sessions that were cleared out of the history but still count.
     public var carried = 0
-    /// Dragons whose hatching has been watched.
-    public var met: Set<DragonLook> = [.ember]
-    /// Treasure found so far. Kept here so that clearing a history never loses any. Missing in files from before it existed.
-    public private(set) var treasure: Set<Treasure>?
+    /// What Pyro has on. Never more than one thing in each place.
+    public private(set) var worn: Set<Accessory> = []
+    /// Accessories you have already been shown.
+    public private(set) var seen: Set<Accessory> = []
+    /// Treasure found so far. Kept here so that clearing a history never loses any.
+    public private(set) var treasure: Set<Treasure> = []
     public init() {}
+
+    /// Anything missing or unknown is skipped, so a file from another version of Pyro never costs anyone their progress.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        func names(_ key: CodingKeys) -> [String] { (try? c.decodeIfPresent([String].self, forKey: key)) ?? [] }
+        carried = max(0, (try? c.decodeIfPresent(Int.self, forKey: .carried)) ?? 0)
+        names(.worn).compactMap(Accessory.init).forEach { putOn($0) }
+        seen = Set(names(.seen).compactMap(Accessory.init))
+        treasure = Set(names(.treasure).compactMap(Treasure.init))
+    }
+
+    /// Puts something on, and takes off whatever was in the same place.
+    public mutating func putOn(_ item: Accessory) { worn = worn.filter { $0.place != item.place }; worn.insert(item); seen.insert(item) }
+    public mutating func takeOff(_ item: Accessory) { worn.remove(item) }
 
     /// Returns true if any of these are new.
     public mutating func keep(_ found: Set<Treasure>) -> Bool {
-        let all = (treasure ?? []).union(found)
-        defer { treasure = all }
-        return all != treasure
+        let before = treasure
+        treasure.formUnion(found)
+        return treasure != before
     }
 
     public func progress(history: Int) -> DragonProgress { DragonProgress(sessions: carried + history) }
-    public func waiting(history: Int) -> [DragonLook] { progress(history: history).unlocked.filter { !met.contains($0) } }
-
-    /// For people who already had dragons before hatching existed: they have met them.
-    public static func upgrading(history: Int) -> DragonRecord {
-        var r = DragonRecord(); r.met.formUnion(DragonProgress(sessions: history).unlocked); return r
-    }
+    /// Earned, but not looked at yet.
+    public func new(history: Int) -> [Accessory] { progress(history: history).wardrobe.filter { !seen.contains($0) } }
+    public mutating func see(history: Int) { seen.formUnion(progress(history: history).wardrobe) }
 }
 
 /// Small keepsakes worked out from what already happened. Nothing is ever taken back for missing a day.

@@ -30,7 +30,7 @@ final class DragonEntrance: NSView {
         configure(flight, name: "flyDown", size: size, parent: body, mirrored: true)
         configure(flame, name: "fire", size: CGSize(width: 547 * scale, height: 328 * scale), parent: body, mirrored: true)
         flame.opacity = 0; flight.opacity = 1
-        companion.bounds = CGRect(origin: .zero, size: destination.size)
+        companion.bounds = Self.withMargin(destination.size)
         companion.position = end; companion.contentsGravity = .resizeAspect
         companion.contents = DragonArt.bitmap(finalArt); root.addSublayer(companion)
         companion.opacity = 1
@@ -48,11 +48,13 @@ final class DragonEntrance: NSView {
         animate(companion, key: "opacity", values: [0,0,1,1], times: [0,0.84,0.98,1])
         CATransaction.commit()
     }
+    /// Dressed pictures have a margin for tall hats, so their layers are larger by the same share.
+    private static func withMargin(_ size: CGSize) -> CGRect { CGRect(x: 0, y: 0, width: size.width * (1 + 2 * DragonArt.margin), height: size.height * (1 + 2 * DragonArt.margin)) }
     private func configure(_ sprite: CALayer, name: String, size: CGSize, parent: CALayer, mirrored: Bool) {
-        sprite.bounds = CGRect(origin: .zero, size: size)
+        sprite.bounds = Self.withMargin(size)
         sprite.position = .zero
         sprite.contentsGravity = .resizeAspect
-        sprite.contents = DragonArt.bitmap(DragonArt.image(name, look: Prefs.dragonLook))
+        sprite.contents = DragonArt.bitmap(DragonArt.dressed(name, Wardrobe.shared.worn))
         sprite.magnificationFilter = .linear; sprite.minificationFilter = .linear
         if mirrored { sprite.transform = CATransform3DMakeScale(-1, 1, 1) }
         parent.addSublayer(sprite)

@@ -13,20 +13,20 @@ final class CelebrationOverlay {
     private var timer: Timer?
     private var finished = false
 
-    init(_ celebration: Celebration, look: DragonLook, on screen: NSScreen, done: @escaping () -> Void) {
+    init(_ celebration: Celebration, on screen: NSScreen, done: @escaping () -> Void) {
         self.done = done
         let still = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         sky = .floating(size: screen.frame.size)
         sky.setFrame(screen.frame, display: false)
         sky.ignoresMouseEvents = true
-        let view = FireworksView(frame: NSRect(origin: .zero, size: screen.frame.size), look: look)
+        let view = FireworksView(frame: NSRect(origin: .zero, size: screen.frame.size))
         sky.contentView = view
 
         let size = CelebrationCard.size
         card = .floating(size: size)
         card.hasShadow = true
         card.setFrameOrigin(NSPoint(x: screen.visibleFrame.midX - size.width / 2, y: screen.visibleFrame.midY - size.height / 2))
-        card.contentView = FirstMouseHostingView(rootView: CelebrationCard(celebration: celebration, look: look) { [weak self] in self?.finish() })
+        card.contentView = FirstMouseHostingView(rootView: CelebrationCard(celebration: celebration) { [weak self] in self?.finish() })
         card.alphaValue = 0
 
         if !still { sky.orderFrontRegardless(); view.play() }
@@ -51,20 +51,19 @@ final class CelebrationOverlay {
 struct CelebrationCard: View {
     static let size = CGSize(width: 440, height: 340)
     let celebration: Celebration
-    let look: DragonLook
     let close: () -> Void
 
     var body: some View {
-        let c = LairColours.of(look)
+        let c = LairColours.pyro
         VStack(spacing: 0) {
-            LairScene(look: look, ledge: 0.14)
-                .overlay { Motes(look: look) }
-                .overlay(alignment: .bottom) { LivingDragon(look: look, cheers: 1).frame(width: 190, height: 142).padding(.bottom, 12) }
+            LairScene(ledge: 0.14)
+                .overlay { Motes() }
+                .overlay(alignment: .bottom) { LivingDragon(cheers: 1).frame(width: 190, height: 142).padding(.bottom, 12) }
                 .frame(height: 184)
             VStack(spacing: 8) {
                 Text(celebration.title).font(Design.title(27)).lineLimit(1).minimumScaleFactor(0.6)
                 Text(celebration.message).font(.system(size: 13)).foregroundStyle(Color(nsColor: c.soft)).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-                Button("Thank you", action: close).buttonStyle(FireButton(look: look)).padding(.top, 6)
+                Button("Thank you", action: close).buttonStyle(FireButton()).padding(.top, 6)
             }
             .padding(.horizontal, 28).frame(maxHeight: .infinity)
         }
@@ -77,13 +76,12 @@ struct CelebrationCard: View {
 
 /// Rockets and a dragon crossing the sky, both handed to Core Animation as one prepared sequence.
 final class FireworksView: NSView {
-    private let look: DragonLook
-    init(frame: NSRect, look: DragonLook) { self.look = look; super.init(frame: frame); wantsLayer = true }
+    override init(frame: NSRect) { super.init(frame: frame); wantsLayer = true }
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
     func play() {
         guard let layer else { return }
-        let colours = DragonLook.allCases.map { LairColours.of($0).flame }
+        let colours = [0xFFB23E, 0xC8EE6B, 0xA9DCFF, 0xF0B4FF, 0xFFD84A, 0xB9F3E1].map(NSColor.init(hex:))
         // A little dusk, so the sparks also show on a pale wallpaper. Faint enough to keep reading through.
         layer.backgroundColor = NSColor(hex: 0x0A1020).withAlphaComponent(0.3).cgColor
         let dusk = CABasicAnimation(keyPath: "backgroundColor"); dusk.fromValue = NSColor.clear.cgColor; dusk.duration = 1
@@ -124,11 +122,11 @@ final class FireworksView: NSView {
 
     private func fly(in parent: CALayer) {
         for (n, pose) in ["flyDown", "fire"].enumerated() {
-            guard let image = DragonArt.image(pose, look: look) else { continue }
-            let w = min(460, bounds.width * 0.28), h = w * image.size.height / image.size.width
+            guard let plain = DragonArt.plain(pose), let image = DragonArt.dressed(pose, Wardrobe.shared.worn) else { continue }
+            let w = min(460, bounds.width * 0.28), h = w * plain.size.height / plain.size.width, room = 1 + 2 * DragonArt.margin
             let sprite = CALayer()
             sprite.contents = DragonArt.bitmap(image); sprite.contentsGravity = .resizeAspect
-            sprite.bounds = CGRect(x: 0, y: 0, width: w, height: h); sprite.opacity = 0; sprite.zPosition = 10
+            sprite.bounds = CGRect(x: 0, y: 0, width: w * room, height: h * room); sprite.opacity = 0; sprite.zPosition = 10
             parent.addSublayer(sprite)
             let path = CGMutablePath(); path.move(to: CGPoint(x: -w, y: bounds.height * 0.5))
             path.addCurve(to: CGPoint(x: bounds.width + w, y: bounds.height * 0.82), control1: CGPoint(x: bounds.width * 0.3, y: bounds.height * 0.98), control2: CGPoint(x: bounds.width * 0.6, y: bounds.height * 0.62))

@@ -8,7 +8,7 @@ What was tested before 2.0, what happened, and what nobody has tested yet.
 
 ## Automatic tests
 
-`PYRO_REAL_TRASH=1 swift test`: **85 of 85 passed.** They cover the cleaner's safety rules, scanning, duplicates, the timer, dragons, eggs, treasure, birthdays, schedules, renaming, images and text tools. One of them moves a dummy file to the real Trash and puts it back.
+`PYRO_REAL_TRASH=1 swift test`: **86 of 86 passed.** They cover the cleaner's safety rules, scanning, duplicates, the timer, accessories, treasure, birthdays, schedules, renaming, images and text tools. One of them moves a dummy file to the real Trash and puts it back.
 
 There are no automatic interface tests.
 
@@ -20,7 +20,7 @@ There are no automatic interface tests.
 |---|---|---|
 | Welcome, three steps | Live | Pass |
 | All eight places in the sidebar | Live | Pass |
-| Every page, several dragons' colours | Drawn | Pass |
+| Every page in dark appearance | Drawn | Pass |
 | Light appearance, all pages except the monitor, uninstaller, startup, ports and text tools | Drawn | Pass |
 | Smallest window (832 by 593) | Live | Two layout faults, fixed |
 | Window size kept after reopening | Live | Pass |
@@ -31,13 +31,17 @@ There are no automatic interface tests.
 | Command bar search and calculator | Tests, drawn | Pass |
 | Rename, images, text tools | Tests, drawn | Pass |
 
-## Dragons and birthday
+## Pyro and birthday
 
 | Check | How | Result |
 |---|---|---|
-| Eggs hatch at 3, 10, 25, 50 and 100 sessions | Tests | Pass |
-| Hatching an egg by clicking it | Live, sample data | Pass |
-| Dragons are kept after history is cleared | Tests | Pass |
+| Accessories arrive at 1, 3, 6, 10, 18, 25, 50 and 100 sessions | Tests | Pass |
+| All eight accessories on all six pictures of Pyro | Drawn | Pass |
+| Putting on, swapping and taking off by clicking | Live, sample data | Pass. The choice is saved. |
+| A hat on the desktop dragon, with and without the timer | Live, sample data | Pass, not cut off |
+| The wardrobe at the smallest window size | Drawn | Names were squeezed, fixed |
+| A record saved when there were several dragons | Tests, live | Pass. Sessions and treasure are kept. |
+| Accessories are kept after history is cleared | Tests | Pass |
 | Treasure is kept after history is cleared | Tests | Fault found, fixed |
 | Birthday starts by itself, once | Live, sample date | Pass. Began about 6 seconds after launch and ended about 14 seconds later. |
 | Birthday does not take the keyboard or block clicks | Live, sample date | Pass |
@@ -63,11 +67,13 @@ Measured on the release build, over 10 to 20 seconds each. Processor use is a sh
 
 | Situation | Processor | Memory footprint |
 |---|---|---|
-| Dragon on the desktop, no window | 0.1% | 27 MB |
+| Dragon on the desktop, no window | under 0.1% | 21 MB |
 | Session running, desktop card only | 0.8% | 18 MB |
 | Session running, Focus page open | 2.9% (35% before the fix) | 39 MB |
 | Home open, live figures updating | 4.1% | 43 MB |
 | Birthday celebration | 0.8% | 51 MB |
+
+The first row was measured again after accessories were added. The others are from just before.
 
 Fireworks and sparks are drawn by macOS itself, and that work is not counted here.
 
@@ -88,6 +94,7 @@ Fireworks and sparks are drawn by macOS itself, and that work is not counted her
 |---|---|
 | 1440 by 900 and 375 by 812 in a desktop browser | Pass, nothing overflows |
 | All images load | Pass |
+| Dressing Pyro: put on, swap and take off, on every picture of him | Pass |
 | Install button before a release exists | Pass. It shows what to expect, and the site says the first version is not out yet. |
 | Version and download link from a real release | Not testable until the first release is published |
 
@@ -99,7 +106,8 @@ Fireworks and sparks are drawn by macOS itself, and that work is not counted her
 | At the smallest size, the Focus page spilled over the sidebar | The ring shrinks when space is short |
 | At the smallest size, "Call to the desktop" was cut off | The button moves below |
 | Switches that were on looked off when the window was in the background | Pyro draws its own, and VoiceOver can read their names |
-| Clearing history would have taken treasure away | Treasure is saved with the dragons |
+| At the smallest size, accessory names were broken in the middle | The shelf uses two rows |
+| Clearing history would have taken treasure away | Treasure is saved with the accessories |
 | The app file contained the folder path of whoever built it | Removed |
 
 ## Known limitations

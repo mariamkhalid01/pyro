@@ -5,153 +5,114 @@ struct DragonView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var still
     @AppStorage(Prefs.Key.dragonName) private var name = "Pyro"
-    @AppStorage(Prefs.Key.dragonLook) private var look = DragonLook.ember
     @AppStorage(Prefs.Key.dragonEffect) private var effect = DragonEffect.none
     @AppStorage(Prefs.Key.dragonSize) private var size = 1.0
     @AppStorage(Prefs.Key.dragonLively) private var lively = true
     @AppStorage(Prefs.Key.dragonOnTop) private var onTop = true
-    @AppStorage(Prefs.Key.lairFollowsDragon) private var follows = true
-    /// Who is on the stage. Looking at a dragon does not put it on duty.
-    @State private var shown: DragonLook?
-    @State private var hatching: HatchStep?
+    /// An accessory you asked about that has not been earned yet.
+    @State private var asked: Accessory?
     @State private var cheers = 0
     @State private var saying: String?
-
-    private enum HatchStep: Comparable { case shaking, cracking, out }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 32) {
-                VStack(spacing: 0) { stage; shelf }
+                VStack(spacing: 0) { stage; wardrobe }
                 VStack(alignment: .leading, spacing: 32) { treasures; appearance; desktop }
                     .padding(.horizontal, Design.gutter).frame(maxWidth: 980, alignment: .leading)
             }
             .padding(.bottom, 40)
         }
-        .onAppear { if shown == nil { shown = model.dragons.waiting.first ?? look } }
-        .onChange(of: [size, lively ? 1 : 0, onTop ? 1 : 0, follows ? 1 : 0]) { model.applyDragon() }
+        // Things stay marked as new until you leave, so you can see which ones they were.
+        .onDisappear { model.dragons.seeAll() }
+        .onChange(of: [size, lively ? 1 : 0, onTop ? 1 : 0]) { model.applyDragon() }
         .onChange(of: effect) { model.applyDragon() }
     }
 
+    private var progress: DragonProgress { model.dragonProgress }
+    private var worn: Set<Accessory> { model.dragons.worn }
+
     // MARK: Stage
 
-    private var star: DragonLook { shown ?? look }
-    private var progress: DragonProgress { model.dragonProgress }
-    private func isEgg(_ l: DragonLook) -> Bool { !progress.has(l) || model.dragons.waiting.contains(l) }
-
     private var stage: some View {
-        let star = self.star, c = LairColours.of(star), egg = isEgg(star) && hatching != .out
-        return ZStack {
-            LairScene(look: star, ledge: 0.17, moon: UnitPoint(x: 0.7, y: 0.45))
-            Motes(look: star)
+        ZStack {
+            LairScene(ledge: 0.17, moon: UnitPoint(x: 0.7, y: 0.45))
+            Motes()
             HStack(alignment: .center, spacing: 20) {
-                words(star, egg: egg).frame(maxWidth: 330, alignment: .leading)
+                words.frame(maxWidth: 330, alignment: .leading)
                 Spacer(minLength: 0)
-                ZStack(alignment: .bottom) {
-                    if egg { eggOnStage(star).transition(.identity) }
-                    else {
-                        LivingDragon(look: star, cheers: cheers).frame(width: 320, height: 258)
-                            .overlay { Color.clear.contentShape(Rectangle()).onTapGesture { talk(star) } }
-                            .accessibilityElement().accessibilityLabel(star.title).accessibilityAddTraits(.isButton).accessibilityAction { talk(star) }
-                            .transition(still ? .opacity : .scale(scale: 0.2, anchor: .bottom).combined(with: .opacity))
-                    }
-                }
-                .frame(width: 330, height: 300, alignment: .bottom).padding(.bottom, 2)
+                LivingDragon(cheers: cheers).frame(width: 320, height: 258)
+                    .overlay { Color.clear.contentShape(Rectangle()).onTapGesture(perform: talk) }
+                    .accessibilityElement().accessibilityLabel(model.dragonName).accessibilityValue(wearing).accessibilityAddTraits(.isButton).accessibilityAction { talk() }
+                    .frame(width: 330, height: 300, alignment: .bottom).padding(.bottom, 2)
             }
             .padding(.horizontal, Design.gutter).padding(.top, 30)
-            if hatching == .out, !still { FlashOut(colour: Color(nsColor: c.flame)) }
         }
-        .foregroundStyle(Color(nsColor: c.text))
+        .foregroundStyle(Color(nsColor: LairColours.pyro.text))
         .environment(\.colorScheme, .dark)
         .frame(height: 390).clipped()
-        .animation(still ? nil : .easeInOut(duration: 0.35), value: star)
+        .animation(still ? nil : .easeInOut(duration: 0.25), value: asked)
     }
 
-    private func words(_ star: DragonLook, egg: Bool) -> some View {
-        let c = LairColours.of(star), soft = Color(nsColor: c.soft), ready = model.dragons.waiting.contains(star)
+    private var words: some View {
+        let c = LairColours.pyro, soft = Color(nsColor: c.soft)
         return VStack(alignment: .leading, spacing: 8) {
-            if egg {
-                Text(ready ? "It is moving" : "\(star.title)’s egg").font(Design.title(42)).accessibilityAddTraits(.isHeader)
-                Text(star.eggHint).font(.system(size: 15)).foregroundStyle(soft)
-                if ready {
-                    Button("Hatch the egg") { hatch(star) }.buttonStyle(FireButton(look: star)).disabled(hatching != nil).padding(.top, 12)
-                } else {
-                    FireBar(fraction: progress.growth(star), look: star).frame(maxWidth: 260).padding(.top, 14)
-                    Text("\(progress.remaining(star).counted("more focus session", "more focus sessions")) until it hatches").font(.system(size: 13))
-                    if star != progress.nextDragon { Text("\(progress.nextDragon?.title ?? "")’s comes first.").font(.system(size: 13)).foregroundStyle(soft) }
-                }
-            } else {
-                Text(star.title).font(Design.title(48)).accessibilityAddTraits(.isHeader)
-                Text(star.epithet).font(.system(size: 15, weight: .medium)).foregroundStyle(Color(nsColor: c.flame))
-                Text(saying.map { "“\($0)”" } ?? star.story).font(.system(size: 14)).foregroundStyle(soft).lineSpacing(3)
-                    .frame(minHeight: 62, alignment: .topLeading).fixedSize(horizontal: false, vertical: true).contentTransition(.opacity)
-                Group {
-                    if star == look {
-                        let duty = Label("On duty", systemImage: "checkmark").font(.system(size: 13, weight: .semibold)).fixedSize()
-                        let call = Button("Call to the desktop") { model.summon() }.fixedSize()
-                        ViewThatFits(in: .horizontal) {
-                            HStack(spacing: 12) { duty.frame(height: 32); call }
-                            VStack(alignment: .leading, spacing: 10) { duty; call }
-                        }
-                    } else {
-                        Button("Put \(star.title) on duty") { adopt(star) }.buttonStyle(FireButton(look: star))
-                    }
-                }
-                .padding(.top, 8)
-            }
+            Text(asked?.title ?? model.dragonName).font(Design.title(asked == nil ? 48 : 40)).lineLimit(2).minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader)
+            if asked == nil { Text(wearing).font(.system(size: 15, weight: .medium)).foregroundStyle(Color(nsColor: c.flame)).fixedSize(horizontal: false, vertical: true) }
+            Text(asked?.detail ?? saying.map { "“\($0)”" } ?? "He earns things to wear as you finish focus sessions. Pick one to put it on him.")
+                .font(.system(size: 14)).foregroundStyle(soft).lineSpacing(3)
+                .frame(minHeight: 44, alignment: .topLeading).fixedSize(horizontal: false, vertical: true).contentTransition(.opacity)
+            if let goal = asked ?? progress.next {
+                FireBar(fraction: progress.nearness(goal)).frame(maxWidth: 260).padding(.top, 8)
+                Text("\(progress.remaining(goal).counted("more focus session", "more focus sessions")) \(asked == nil ? "to the \(goal.title.lowercased())" : "to earn this")").font(.system(size: 13))
+            } else { Text("He has earned every accessory there is.").font(.system(size: 13)).padding(.top, 8) }
+            Button("Call to the desktop") { model.summon() }.padding(.top, 8)
         }
     }
 
-    private func eggOnStage(_ l: DragonLook) -> some View {
-        let ready = model.dragons.waiting.contains(l)
-        return TimelineView(.animation(minimumInterval: 1 / 30, paused: still || !ready)) { time in
-            let t = time.date.timeIntervalSinceReferenceDate
-            // A short wobble every couple of seconds while it waits, and a proper fight once you help.
-            let waiting = max(0, sin(t * 1.3)) > 0.85 ? sin(t * 34) * 2.5 : 0
-            EggView(look: l, growth: hatching == .cracking ? 1 : ready ? 0.8 : progress.growth(l))
-                .rotationEffect(.degrees(still || !ready ? 0 : hatching == nil ? waiting : sin(t * 42) * (hatching == .cracking ? 8 : 4.5)), anchor: .bottom)
-                .frame(height: 190)
-        }
-        .padding(.bottom, 26).frame(maxWidth: .infinity)
-        .accessibilityLabel("\(l.title)’s egg")
+    /// "Wearing the bow tie and the golden crown."
+    private var wearing: String {
+        let on = Accessory.Place.allCases.compactMap { place in worn.first { $0.place == place } }.map { "the \($0.title.lowercased())" }
+        return on.isEmpty ? model.dragonMood.line : "Wearing \(on.formatted(.list(type: .and)))."
     }
 
-    private func hatch(_ l: DragonLook) {
-        Task {
-            if !still {
-                hatching = .shaking; try? await Task.sleep(for: .seconds(1.1))
-                hatching = .cracking; try? await Task.sleep(for: .seconds(0.9))
-            }
-            if Prefs.focusSound { NSSound(named: "Glass")?.play() }
-            withAnimation(still ? .easeOut(duration: 0.3) : .spring(response: 0.5, dampingFraction: 0.58)) { hatching = .out; saying = l.hatchLine }
-            model.dragons.meet(l)
-            try? await Task.sleep(for: .seconds(0.5)); cheers += 1
-            try? await Task.sleep(for: .seconds(1)); hatching = nil
-        }
-    }
+    private func talk() { asked = nil; cheers += 1; withAnimation(.easeOut(duration: 0.2)) { saying = PyroVoice.sayings.filter { $0 != saying }.randomElement() } }
 
-    private func adopt(_ l: DragonLook) { look = l; model.applyDragon(); talk(l) }
-    private func talk(_ l: DragonLook) { cheers += 1; withAnimation(.easeOut(duration: 0.2)) { saying = l.sayings.filter { $0 != saying }.randomElement() } }
+    // MARK: Wardrobe
 
-    // MARK: Shelf
-
-    private var shelf: some View {
-        HStack(alignment: .bottom, spacing: 4) {
-            ForEach(DragonLook.allCases) { l in
-                ShelfPlace(look: l, egg: isEgg(l), growth: progress.growth(l), ready: model.dragons.waiting.contains(l), chosen: l == star, onDuty: l == look, caption: caption(l)) {
-                    guard hatching == nil else { return }
-                    saying = nil; shown = l
-                }
-            }
+    private var wardrobe: some View {
+        let all = Accessory.allCases, half = all.count / 2
+        // One row, or two when the window is narrow.
+        return ViewThatFits(in: .horizontal) {
+            row(all)
+            VStack(spacing: 4) { row(Array(all.prefix(half))); row(Array(all.dropFirst(half))) }
         }
         .padding(.horizontal, Design.gutter - 12).padding(.vertical, 14)
+        .frame(maxWidth: .infinity)
         .background(Design.deep)
     }
 
-    private func caption(_ l: DragonLook) -> String {
-        if model.dragons.waiting.contains(l) { return "Ready to hatch" }
-        if !progress.has(l) { return l.sessions.counted("session") }
-        return l == look ? "On duty" : "Home"
+    private func row(_ items: [Accessory]) -> some View {
+        HStack(alignment: .top, spacing: 4) {
+            ForEach(items) { item in
+                Hook(item: item, earned: progress.has(item), worn: worn.contains(item), asked: asked == item, caption: caption(item), new: model.dragons.new.contains(item)) { pick(item) }
+                    .frame(minWidth: 86, maxWidth: .infinity)
+            }
+        }
+    }
+
+    private func caption(_ item: Accessory) -> String {
+        if worn.contains(item) { return "Wearing" }
+        if !progress.has(item) { return item.sessions.counted("session") }
+        return model.dragons.new.contains(item) ? "New" : "Earned"
+    }
+
+    private func pick(_ item: Accessory) {
+        guard progress.has(item) else { asked = asked == item ? nil : item; return }
+        asked = nil
+        if worn.contains(item) { model.takeOff(item); saying = nil; return }
+        model.wear(item); cheers += 1
+        withAnimation(.easeOut(duration: 0.2)) { saying = item.line }
     }
 
     // MARK: Below the shelf
@@ -177,11 +138,10 @@ struct DragonView: View {
 
     private var appearance: some View {
         RowGroup(title: "Appearance") {
-            Row(title: "Name", detail: "What you call whoever is on duty.") { TextField("Name", text: $name).field().frame(width: 180) }
-            Row(title: "Effect", detail: DragonEffect.allCases.first { !progress.has($0) }.map { "\($0.title) arrives after \($0.sessions) sessions." }) {
+            Row(title: "Name", detail: "What you call your dragon.") { TextField("Name", text: $name).field().frame(width: 180) }
+            Row(title: "Effect", detail: DragonEffect.allCases.first { !progress.has($0) }.map { "\($0.title) arrives after \($0.sessions) sessions." }, last: true) {
                 Picker("Effect", selection: $effect) { ForEach(DragonEffect.allCases.filter(progress.has)) { Text($0.title).tag($0) } }.labelsHidden().fixedSize()
             }
-            Row(title: "Dress the app to match", detail: "Pyro takes on the colours of the dragon on duty.", last: true) { Toggle("Dress the app to match", isOn: $follows).toggleStyle(.fire).labelsHidden() }
         }
     }
 
@@ -225,46 +185,56 @@ private struct Coin: View {
     }
 }
 
-private struct ShelfPlace: View {
-    let look: DragonLook
-    let egg: Bool
-    let growth: Double
-    let ready: Bool
-    let chosen: Bool
-    let onDuty: Bool
+/// One place on the wardrobe shelf. What has not been earned yet is only an outline.
+private struct Hook: View {
+    let item: Accessory
+    let earned: Bool
+    let worn: Bool
+    let asked: Bool
     let caption: String
+    let new: Bool
     let pick: () -> Void
     @State private var hovering = false
     @Environment(\.accessibilityReduceMotion) private var still
 
     var body: some View {
         Button(action: pick) {
-            VStack(spacing: 5) {
-                Group {
-                    if egg { EggView(look: look, growth: growth).frame(height: 54).rotationEffect(.degrees(hovering && !still ? 7 : 0), anchor: .bottom) }
-                    else { DragonImage(name: "idle", look: look).frame(height: 66).scaleEffect(hovering && !still ? 1.06 : 1, anchor: .bottom) }
-                }
-                .frame(height: 68, alignment: .bottom)
-                Text(look.title).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(Design.text)
-                Text(caption).font(.system(size: 11)).foregroundStyle(ready || onDuty ? Design.accent : Design.soft).lineLimit(1)
+            VStack(spacing: 4) {
+                AccessoryImage(item: item, earned: earned).frame(height: 60).scaleEffect(hovering && !still ? 1.08 : 1)
+                Text(item.title).font(.system(size: 12, weight: .semibold)).foregroundStyle(earned ? Design.text : Design.soft)
+                    .multilineTextAlignment(.center).lineLimit(2, reservesSpace: true)
+                Text(caption).font(.system(size: 11)).foregroundStyle(worn || new ? Design.accent : Design.soft).lineLimit(1)
             }
-            .padding(.vertical, 10).frame(maxWidth: .infinity)
-            .background(chosen ? Design.lift : .clear, in: RoundedRectangle(cornerRadius: 14))
+            .padding(.vertical, 10).padding(.horizontal, 4).frame(maxWidth: .infinity)
+            .background(worn || asked ? Design.lift : .clear, in: RoundedRectangle(cornerRadius: 14))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .animation(.spring(response: 0.28, dampingFraction: 0.45), value: hovering)
-        .accessibilityLabel(egg ? "\(look.title)’s egg, \(caption)" : "\(look.title), \(caption)")
-        .accessibilityAddTraits(chosen ? .isSelected : [])
+        .help(earned ? (worn ? "Take it off" : "Put it on") : item.detail)
+        .accessibilityLabel("\(item.title), \(caption)")
+        .accessibilityHint(earned ? (worn ? "Takes it off" : "Puts it on") : "Says how to earn it")
+        .accessibilityAddTraits(worn ? .isSelected : [])
+    }
+}
+
+/// An accessory by itself, or its outline while it is still to be earned.
+struct AccessoryImage: View {
+    let item: Accessory
+    let earned: Bool
+    var body: some View {
+        if let image = DragonArt.item(item) {
+            Image(nsImage: image).renderingMode(earned ? .original : .template).resizable().interpolation(.high).scaledToFit()
+                .foregroundStyle(Design.soft.opacity(0.4))
+        }
     }
 }
 
 private struct FireBar: View {
     let fraction: Double
-    let look: DragonLook
     var body: some View {
-        let c = LairColours.of(look)
+        let c = LairColours.pyro
         GeometryReader { g in
             ZStack(alignment: .leading) {
                 Capsule().fill(Color(nsColor: c.text).opacity(0.16))
@@ -272,14 +242,5 @@ private struct FireBar: View {
             }
         }
         .frame(height: 8).accessibilityHidden(true)
-    }
-}
-
-/// One wash of light as the shell breaks.
-private struct FlashOut: View {
-    let colour: Color
-    @State private var gone = false
-    var body: some View {
-        colour.opacity(gone ? 0 : 0.85).allowsHitTesting(false).onAppear { withAnimation(.easeOut(duration: 0.7)) { gone = true } }
     }
 }

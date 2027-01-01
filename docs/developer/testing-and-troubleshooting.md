@@ -11,7 +11,7 @@ swift test
 | `CleanerTests` | Safety policy, junk rules, removing and restoring, app leftovers |
 | `StorageTests` | Walking folders, storage map, large files, duplicates |
 | `FocusTests` | Timer, streaks, break tracking, saving |
-| `DragonTests` | Dragons, eggs, treasure, yearly dates and birthdays |
+| `DragonTests` | Accessories, treasure, yearly dates and birthdays |
 | `RoutineTests` | Schedules, validation, what may be cleaned |
 | `LauncherTests` | Search, keywords, calculator, clipboard history |
 | `ToolTests` | Rename, images, text tools, snippets, ports, window places |
@@ -42,11 +42,11 @@ Debug builds also read these variables:
 | `PYRO_SNAPSHOTS` | Folder to draw pages into |
 | `PYRO_SECTIONS` | Which pages to draw |
 | `PYRO_SCAN` | Folder for the scanning pages to use |
+| `PYRO_CLICK` | Where a rehearsal clicks, as `x,y` from the top left, separated by spaces |
+| `PYRO_SMALL` | Draw pages at the smallest window size |
 | `PYRO_LIGHT` | Draw in light appearance |
-| `PYRO_ART` | Also export the dragons and landscapes |
-| `PYRO_REHEARSE` | Run the real app, photograph a birthday and a hatching, then quit |
-
-To see one dragon's colours, pass `-dragonLook frost` to the program.
+| `PYRO_ART` | Also export Pyro, his accessories and the landscape |
+| `PYRO_REHEARSE` | Run the real app, photograph a birthday if one is due, try accessories on, photograph the desktop dragon, then quit |
 
 ## Checks by hand before a release
 

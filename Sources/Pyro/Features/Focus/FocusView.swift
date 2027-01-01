@@ -21,14 +21,14 @@ struct FocusView: View {
 
     /// The dragon settles down with a book inside the ring, and the fire walks round it as time passes.
     private var stage: some View {
-        let look = Lair.shared.dragon, c = LairColours.of(look)
+        let c = LairColours.pyro
         return ZStack {
-            LairScene(look: look, ledge: 0.2, moon: UnitPoint(x: 0.27, y: 0.5))
-            Motes(look: look).opacity(focus.isActive && !focus.isPaused ? 1 : 0.35)
+            LairScene(ledge: 0.2, moon: UnitPoint(x: 0.27, y: 0.5))
+            Motes().opacity(focus.isActive && !focus.isPaused ? 1 : 0.35)
             // The ring gives way first when the window is small.
             ViewThatFits(in: .horizontal) {
-                row(ring: 290, gap: 44, controls: 320, look: look)
-                row(ring: 210, gap: 28, controls: 290, look: look)
+                row(ring: 290, gap: 44, controls: 320)
+                row(ring: 210, gap: 28, controls: 290)
             }
             .frame(maxWidth: 900)
         }
@@ -38,11 +38,11 @@ struct FocusView: View {
         .clipped()
     }
 
-    private func row(ring: CGFloat, gap: CGFloat, controls width: CGFloat, look: DragonLook) -> some View {
+    private func row(ring: CGFloat, gap: CGFloat, controls width: CGFloat) -> some View {
         HStack(alignment: .center, spacing: gap) {
             FocusRing(fraction: focus.isActive ? focus.fractionRemaining : 1,
                       time: focus.isActive ? focus.display : FocusController.clock(Double(focusMinutes) * 60),
-                      caption: caption, look: look, pose: focus.isActive && focus.phase != .focus ? "sleeping" : focus.isActive ? "reading" : "idle", dimmed: focus.isPaused, length: focus.engine.session?.duration)
+                      caption: caption, pose: focus.isActive && focus.phase != .focus ? "sleeping" : focus.isActive ? "reading" : "idle", dimmed: focus.isPaused, length: focus.engine.session?.duration)
                 .frame(width: 290, height: 290).scaleEffect(ring / 290).frame(width: ring, height: ring)
             controls.frame(width: width, alignment: .leading)
         }
@@ -102,7 +102,6 @@ struct FocusRing: View {
     let fraction: Double
     let time: String
     let caption: String
-    let look: DragonLook
     let pose: String
     var dimmed = false
     /// Nil when nothing is running. The ring glides when this changes, and otherwise just steps: a second moves it half a pixel,
@@ -110,7 +109,7 @@ struct FocusRing: View {
     var length: TimeInterval?
 
     var body: some View {
-        let c = LairColours.of(look), flame = Color(nsColor: c.flame)
+        let c = LairColours.pyro, flame = Color(nsColor: c.flame)
         ZStack {
             Circle().fill(Color(nsColor: c.deep).opacity(0.82))
             Circle().stroke(Color(nsColor: c.text).opacity(0.13), lineWidth: 9).padding(9)
@@ -128,7 +127,7 @@ struct FocusRing: View {
                     .opacity(dimmed || fraction > 0.995 ? 0 : 1)
             }
             VStack(spacing: 0) {
-                DragonImage(name: pose, look: look).frame(height: 92)
+                DragonImage(name: pose).frame(height: 92)
                 Text(time).font(.system(size: 52, weight: .semibold)).monospacedDigit().minimumScaleFactor(0.6).lineLimit(1)
                 Text(caption).font(.system(size: 13)).foregroundStyle(Color(nsColor: c.soft))
             }

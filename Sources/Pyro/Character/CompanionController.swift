@@ -24,8 +24,10 @@ final class CompanionController {
     private var sleeping = false
     private(set) var shouldShow = !Prefs.companionHidden
 
-    private static var compact: NSSize { NSSize(width: 128 * Prefs.dragonSize, height: 110 * Prefs.dragonSize) }
-    private static let withTimer = NSSize(width: 244, height: 210)
+    private static var dragon: NSRect { NSRect(x: 0, y: 0, width: 128 * Prefs.dragonSize, height: 110 * Prefs.dragonSize) }
+    /// The panel is a little taller than the dragon, so a hat has somewhere to go.
+    private static var compact: NSSize { NSSize(width: dragon.width, height: (dragon.height * 1.24).rounded(.up)) }
+    private static let withTimer = NSSize(width: 244, height: 234)
 
     init(focus: FocusController, lock: KeyboardLock) {
         self.focus = focus
@@ -33,9 +35,9 @@ final class CompanionController {
         let size = Self.compact
         panel = DinoPanel.floating(size: size)
         let root = NSView(frame: NSRect(origin: .zero, size: size))
-        avatar = DinoView(frame: root.bounds)
+        avatar = DinoView(frame: Self.dragon)
         avatar.autoresizingMask = []
-        interaction = DinoInteractionView(frame: root.bounds)
+        interaction = DinoInteractionView(frame: Self.dragon)
         interaction.autoresizingMask = []
         timerCard = TimerCard(frame: NSRect(x: 0, y: 0, width: 244, height: 138))
         timerCard.isHidden = true
@@ -142,12 +144,13 @@ final class CompanionController {
                 PositionStore.save(self.panel.frame.origin)
                 self.updateVisibility()
                 overlay.orderOut(nil)
+                DragonArt.forgetFlight()
                 self.say("You summoned me?")
             }
         }
     }
 
-    private func endEntrance() { let old = entrance; entrance = nil; old?.orderOut(nil) }
+    private func endEntrance() { let old = entrance; entrance = nil; old?.orderOut(nil); if old != nil { DragonArt.forgetFlight() } }
 
     // MARK: Focus
 
@@ -162,7 +165,7 @@ final class CompanionController {
             let size = active ? Self.withTimer : Self.compact
             let origin = PositionStore.clamp(panel.frame.origin, size: size)
             panel.setFrame(NSRect(origin: origin, size: size), display: false)
-            let frame = active ? NSRect(x: 58, y: 132, width: 128, height: 78) : NSRect(origin: .zero, size: Self.compact)
+            let frame = active ? NSRect(x: 58, y: 132, width: 128, height: 78) : Self.dragon
             avatar.frame = frame
             interaction.frame = frame
             timerCard.isHidden = !active
@@ -181,17 +184,16 @@ final class CompanionController {
         say(message)
     }
 
-    /// Applies the chosen look, size and behaviour.
+    /// Applies the outfit, size and behaviour.
     func applyPreferences() {
-        avatar.look = Prefs.dragonLook
-        timerCard.applyColours()
+        avatar.outfit = Wardrobe.shared.worn
         avatar.effect = Prefs.dragonEffect
         avatar.lively = Prefs.dragonLively
         // Just above the desktop icons, or above ordinary windows.
         panel.level = Prefs.dragonOnTop ? .floating : NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopIconWindow)) + 1)
         guard !cardVisible, panel.frame.size != Self.compact else { return }
         panel.setFrame(NSRect(origin: PositionStore.clamp(panel.frame.origin, size: Self.compact), size: Self.compact), display: false)
-        avatar.frame = NSRect(origin: .zero, size: Self.compact)
+        avatar.frame = Self.dragon
         interaction.frame = avatar.frame
     }
 
@@ -221,7 +223,7 @@ final class CompanionController {
         let text = message ?? greetings().randomElement() ?? "Rawr!"
         let host = NSHostingView(rootView: SpeechBubble(text: text))
         let size = host.fittingSize
-        let origin = NSPoint(x: panel.frame.midX - size.width / 2, y: panel.frame.maxY + 4)
+        let origin = NSPoint(x: panel.frame.midX - size.width / 2, y: avatar.outfit.contains { $0.place == .head } ? panel.frame.maxY + 2 : panel.frame.minY + avatar.frame.maxY + 4)
         let b = DinoPanel.floating(size: size)
         b.setFrameOrigin(PositionStore.clamp(origin, size: size))
         b.ignoresMouseEvents = true

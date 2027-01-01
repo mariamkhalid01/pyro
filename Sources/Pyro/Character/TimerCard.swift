@@ -58,7 +58,7 @@ final class TimerCard: NSView {
         [heading, countdown, track, pause, cancel].forEach { addSubview($0) }
         applyColours()
     }
-    /// Takes on the colours of the dragon on duty.
+    /// Layers need their colours set by hand.
     func applyColours() {
         layer?.backgroundColor = PyroTheme.surface.cgColor
         layer?.borderColor = PyroTheme.border.cgColor

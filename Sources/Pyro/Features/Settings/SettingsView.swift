@@ -97,7 +97,6 @@ enum Appearance: String, CaseIterable {
 private struct GeneralSettings: View {
     @Environment(AppModel.self) private var model
     @AppStorage(Prefs.Key.appearance) private var appearance = Appearance.dark
-    @AppStorage(Prefs.Key.lairFollowsDragon) private var follows = true
 
     var body: some View {
         Form {
@@ -107,7 +106,6 @@ private struct GeneralSettings: View {
                 }
                 .onChange(of: appearance) { _, new in new.apply() }
                 Toggle("Open Pyro at login", isOn: Binding(get: { model.permissions.opensAtLogin }, set: { model.permissions.setOpensAtLogin($0) }))
-                Toggle("Dress the app to match the dragon", isOn: $follows).onChange(of: follows) { model.applyDragon() }
                 Toggle("Show the dragon on the desktop", isOn: Binding(get: { model.companionVisible }, set: { _ in model.toggleCompanion() }))
             }
             Section {
@@ -159,7 +157,7 @@ private struct FocusSettings: View {
             Section {
                 LabeledContent("History") {
                     Button("Clear…", role: .destructive) {
-                        if Dialog.confirm("Clear focus history?", "All saved sessions and your streak will be removed. This cannot be undone. Your dragons and treasure stay.", action: "Clear history", destructive: true) { model.dragons.clearHistory() }
+                        if Dialog.confirm("Clear focus history?", "All saved sessions and your streak will be removed. This cannot be undone. Everything Pyro has earned stays.", action: "Clear history", destructive: true) { model.dragons.clearHistory() }
                     }
                     .disabled(model.focus.records.isEmpty)
                 }

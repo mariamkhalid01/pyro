@@ -1,10 +1,10 @@
 import PyroCore
 import SwiftUI
 
-/// Pyro's look. Colours come from the dragon on duty (see `Lair`); everything else about the layout never changes.
+/// Pyro's look. Colours come from the dragon himself (see `LairColours`).
 enum Design {
     private static func pick(_ light: @escaping (LairColours) -> NSColor, _ dark: @escaping (LairColours) -> NSColor) -> Color {
-        let c = Lair.shared.colours
+        let c = LairColours.pyro
         return Color(nsColor: .adaptive(light: light(c), dark: dark(c)))
     }
 
@@ -13,8 +13,8 @@ enum Design {
     static var deep: Color { pick({ .white.mixed(0.11, with: $0.ground) }, \.deep) }
     static var lift: Color { pick({ _ in .white }, \.lift) }
     /// The dragon's fire. Fills only, with `ink` on top.
-    static var flame: Color { Color(nsColor: Lair.shared.colours.flame) }
-    static var ink: Color { Color(nsColor: Lair.shared.colours.ink) }
+    static var flame: Color { Color(nsColor: LairColours.pyro.flame) }
+    static var ink: Color { Color(nsColor: LairColours.pyro.ink) }
     /// For icons and small marks. Fire is too pale to read on a light page, so there it is the wing colour.
     static var accent: Color { pick({ $0.ground.mixed(0.25, with: $0.lift) }, \.flame) }
     static var text: Color { pick(\.deep, \.text) }
@@ -24,11 +24,8 @@ enum Design {
 
     static let warning = Color(nsColor: .adaptive(light: NSColor(hex: 0x9A5B00), dark: PyroTheme.warning))
     static let good = Color(nsColor: .adaptive(light: NSColor(hex: 0x0B7A55), dark: NSColor(hex: 0x6FE0B0)))
-    /// Second chart colour. The first is `accent`. Each pair is checked for contrast and colour-blind separation.
-    static var second: Color {
-        let dark: [DragonLook: Int] = [.ember: 0x5FA8F5, .moss: 0xC78BFF, .frost: 0xF59E7A, .amethyst: 0x4FC39A, .gold: 0x8F9CFF, .shadow: 0xF0708C]
-        return Color(nsColor: .adaptive(light: NSColor(hex: 0xC2571A), dark: NSColor(hex: dark[Lair.shared.look]!)))
-    }
+    /// Second chart colour. The first is `accent`. The pair is checked for contrast and colour-blind separation.
+    static let second = Color(nsColor: .adaptive(light: NSColor(hex: 0xC2571A), dark: NSColor(hex: 0x5FA8F5)))
 
     static let radius: CGFloat = 12
     static let gutter: CGFloat = 40
@@ -226,8 +223,8 @@ struct EmptyState<Action: View>: View {
 
     var body: some View {
         VStack(spacing: 20) {
-            LairScene(look: Lair.shared.dragon)
-                .overlay(alignment: .bottom) { LivingDragon(pose: art, look: Lair.shared.dragon).frame(width: 150, height: 112).padding(.bottom, 14) }
+            LairScene()
+                .overlay(alignment: .bottom) { LivingDragon(pose: art).frame(width: 150, height: 112).padding(.bottom, 14) }
                 .frame(width: 400, height: 184)
                 .clipShape(RoundedRectangle(cornerRadius: 20))
                 .accessibilityHidden(true)
@@ -271,13 +268,21 @@ struct ScanningState: View {
     }
 }
 
-/// A still picture of a dragon, the one on duty unless told otherwise.
+/// A still picture of Pyro, wearing whatever he has on. A tall hat may reach above the frame.
 struct DragonImage: View {
     let name: String
-    var look: DragonLook?
+    var outfit = Wardrobe.shared.worn
     var body: some View {
-        if let image = DragonArt.image(name, look: look ?? Lair.shared.dragon) {
-            Image(nsImage: image).resizable().interpolation(.high).scaledToFit()
+        if let plain = DragonArt.plain(name), let dressed = DragonArt.dressed(name, outfit) {
+            // The plain picture sets the size, so a hat never makes Pyro smaller.
+            Image(nsImage: plain).resizable().scaledToFit().hidden().overlay {
+                GeometryReader { g in
+                    Image(nsImage: dressed).resizable().interpolation(.high)
+                        .frame(width: g.size.width * (1 + 2 * DragonArt.margin), height: g.size.height * (1 + 2 * DragonArt.margin))
+                        .position(x: g.size.width / 2, y: g.size.height / 2)
+                }
+                .allowsHitTesting(false)
+            }
         }
     }
 }
@@ -384,11 +389,10 @@ extension Int {
     func counted(_ noun: String, _ plural: String? = nil) -> String { "\(formatted()) \(self == 1 ? noun : plural ?? noun + "s")" }
 }
 
-/// For scenes that show another dragon's colours: the button takes the dragon it belongs to.
+/// The main button on a night scene, which stays dark in light mode too.
 struct FireButton: ButtonStyle {
-    let look: DragonLook
     func makeBody(configuration: Configuration) -> some View {
-        let c = LairColours.of(look)
+        let c = LairColours.pyro
         configuration.label.font(.system(size: 13, weight: .semibold)).padding(.horizontal, 18).frame(height: 34)
             .foregroundStyle(Color(nsColor: c.ink)).background(Color(nsColor: c.flame), in: Capsule())
             .scaleEffect(configuration.isPressed ? 0.97 : 1).contentShape(Capsule())

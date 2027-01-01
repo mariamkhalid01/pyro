@@ -12,7 +12,7 @@ flowchart TD
     Core --> Mac
 ```
 
-`PyroCore` decides things: which files may be removed, when a session ends, which dragon hatches. It never shows anything. `Pyro` shows things and talks to macOS. The dependency goes one way, and the compiler enforces it.
+`PyroCore` decides things: which files may be removed, when a session ends, what Pyro has earned. It never shows anything. `Pyro` shows things and talks to macOS. The dependency goes one way, and the compiler enforces it.
 
 The rule of thumb: if a mistake in it could lose a file or count something wrongly, it belongs in `PyroCore` with a test.
 
@@ -43,11 +43,11 @@ flowchart TD
 | `StatusItem` | The menu bar icon, its quick panel and its menu |
 | `CompanionController` | The desktop dragon, its speech bubble, timer card and arrival flight |
 | `FocusController` | Runs `FocusEngine` against the real clock and saves it |
-| `DragonKeeper` | Which dragons have been earned and met |
+| `DragonKeeper` | What Pyro has earned and what he is wearing |
 | `Celebrations` | When a birthday celebration may start |
 | `Automations` | Saved routines, their schedule and running them |
 | `Cleanup` | The only way any page removes files |
-| `Lair` | Which dragon's colours the app is wearing. It is a shared singleton, so that AppKit drawing can read it too. |
+| `Wardrobe` | What Pyro has on right now. It is a shared singleton, so that AppKit drawing can read it too. Only `DragonKeeper` changes it. |
 
 ## How parts communicate
 
@@ -55,7 +55,7 @@ Features do not know about each other. There are three channels.
 
 **1. Views read state.** Model classes are marked `@Observable`. A SwiftUI view that reads a property is redrawn when it changes. Views get the model with `@Environment(AppModel.self)`.
 
-**2. Callbacks go up to `AppModel`.** When a session ends, `FocusController` calls `onFinish`. `AppModel.finished(_:)` then plays the sound, makes the dragon celebrate, posts a notification and starts matching automations. `FocusController` knows nothing about dragons.
+**2. Callbacks go up to `AppModel`.** When a session ends, `FocusController` calls `onFinish`. `AppModel.finished(_:)` then plays the sound, makes the dragon celebrate, posts a notification and starts matching automations. `FocusController` knows nothing about the dragon.
 
 **3. Actions are shared by name.** `QuickActions.all(_:)` lists every one-step action with an id such as `window.left`. The command bar, the Quick actions page, global shortcuts and automations all run actions from that list, so a new action appears in all four.
 
@@ -135,4 +135,4 @@ The check happens inside `Remover`, immediately before each item moves. No page 
 | AppKit for windows and the dragon | SwiftUI windows cannot be floating, transparent and unable to take the keyboard in the way the dragon needs |
 | `launchctl`, `lsof`, `screencapture` and `shortcuts` are run as programs | They are the supported way to do those jobs. `Shell.run` starts them directly without a shell, so nothing in an argument can be interpreted as a command. |
 | A session stores its end time, not a countdown | The time left stays right after sleep or a slow moment |
-| Dragons are stored apart from focus history | Clearing one must not take away the other |
+| Rewards are stored apart from focus history | Clearing one must not take away the other |

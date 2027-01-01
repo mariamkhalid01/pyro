@@ -23,6 +23,54 @@ const tools = [
 const $ = id => document.getElementById(id);
 const moving = document.documentElement.classList.contains("moving");
 
+// The wardrobe. Whatever you put on Pyro, every Pyro on the page wears: one thing on his head, one over his eyes, one round his neck.
+{
+  const wardrobe = [
+    ["scarf", "neck", "Woolly scarf", 1, "Cosy! Is this for me?"],
+    ["sprout", "head", "Lucky sprout", 3, "Careful, it’s still growing."],
+    ["glasses", "eyes", "Reading glasses", 6, "Oh! Everything has edges."],
+    ["bowTie", "neck", "Bow tie", 10, "I feel very official."],
+    ["wizardHat", "head", "Wizard hat", 18, "I know at least one spell."],
+    ["sunglasses", "eyes", "Sunglasses", 25, "Too bright in here. It’s me."],
+    ["crown", "head", "Golden crown", 50, "You may begin."],
+    ["amulet", "neck", "Moonstone amulet", 100, "It hums when you work."]];
+  const says = $("says"), pyros = [...document.querySelectorAll(".pyro")], on = {};
+  const speak = text => { const q = document.createElement("q"); q.textContent = text; says.replaceChildren(q); };
+
+  const dress = (pyro, place, id, pop) => {
+    const old = pyro.querySelector(`.on-${place}`);
+    if (!id) { old?.remove(); return; }
+    const i = new Image();
+    i.className = `worn on-${place}`; i.alt = ""; i.src = `img/wear/${pyro.dataset.pose}-${id}.webp`;
+    // The old one stays on until the new one is ready, unless you have changed your mind by then.
+    i.decode().catch(() => {}).then(() => {
+      if (on[place] !== id) return;
+      pyro.querySelectorAll(`.on-${place}`).forEach(e => e.remove());
+      pyro.append(i);
+      if (pop) i.animate([{ opacity: 0, transform: `translateY(${place === "neck" ? "3%" : "-7%"}) scale(1.06)` }, { opacity: 1, offset: .35 }, { transform: "translateY(.6%) scale(.995)", offset: .7 }, { transform: "none" }], { duration: 520, easing: "cubic-bezier(.22, 1, .36, 1)" });
+    });
+  };
+  const put = (place, id, pop) => {
+    on[place] = id;
+    pyros.forEach(p => dress(p, place, id, pop && p.id === "model"));
+    for (const b of $("shelf").children) if (b.dataset.place === place) b.setAttribute("aria-pressed", b.dataset.id === id);
+  };
+
+  for (const [id, place, name, need, line] of wardrobe) {
+    const b = document.createElement("button");
+    b.type = "button"; b.dataset.id = id; b.dataset.place = place; b.setAttribute("aria-pressed", "false");
+    b.innerHTML = `<img src="img/wear/item-${id}.webp" alt="" width="240" height="240" loading="lazy"><b>${name}</b><span>${need} session${need > 1 ? "s" : ""}</span>`;
+    b.addEventListener("click", () => {
+      if (on[place] === id) { put(place, null); speak("Brr. Put something back on?"); return; }
+      put(place, id, moving); speak(line);
+      if (moving) $("model").animate([{ transform: "none" }, { transform: "scale(1.03, .96)", offset: .2 }, { transform: "translateY(-5%) scale(.985, 1.02)", offset: .5 }, { transform: "scale(1.02, .975)", offset: .8 }, { transform: "none" }], { duration: 560, easing: "ease-in-out" });
+    });
+    $("shelf").append(b);
+  }
+  speak("Ready! What am I wearing?");
+  put("neck", "scarf");
+}
+
 // The hoard
 {
   const hoard = document.querySelector(".hoard"), caption = $("caption");
@@ -198,52 +246,6 @@ const moving = document.documentElement.classList.contains("moving");
   draw();
   addEventListener("resize", () => choose(at));
   document.fonts?.ready.then(() => choose(at));
-}
-
-// The dragons. Eggs hatch when you pick them, and the page puts on that dragon's colours.
-{
-  const looks = [
-    ["ember", "Pyro", "Yours from the start", "Hello! Hello! Hello!", "First out of the shell and first to every job. Hops when excited, which is always."],
-    ["moss", "Moss", "3 sessions", "Oh. Hello there.", "Naps in sunny spots, grows a leaf for every kindness, and has never once hurried."],
-    ["frost", "Frost", "10 sessions", "You are right on schedule.", "Keeps a tidy cave and a tidier schedule. Shivers with joy at an empty inbox."],
-    ["amethyst", "Amethyst", "25 sessions", "I dreamt about you.", "Floats a little when nobody is looking. Collects crystals and half-finished ideas."],
-    ["gold", "Gold", "50 sessions", "You may applaud.", "Wears the crown to breakfast. Believes every finished task deserves a fanfare."],
-    ["shadow", "Shadow", "100 sessions", "You found me.", "Arrives without a sound and stays up late with you. The rarest company there is."]];
-  $("looks").innerHTML = looks.map(([id, name, need]) => `<label${id === "ember" ? ' class="hatched"' : ""}><input type="radio" name="look" value="${id}"${id === "ember" ? " checked" : ""}>
-    <span class="spot">${id === "ember" ? "" : `<img class="egg" src="img/egg-${id}.webp" alt="" width="260" height="320" loading="lazy">`}<img class="whelp" ${id === "ember" ? "" : "data-"}src="img/idle-${id}.webp" alt="" width="640" height="530"></span><b>${name}</b><span class="need">${need}</span></label>`).join("");
-  const root = document.documentElement, says = $("says");
-  const speak = id => { const [, , , line, story] = looks.find(l => l[0] === id), q = document.createElement("q"); q.textContent = line; says.replaceChildren(q, " ", story); };
-  speak("ember");
-  const posed = [...document.querySelectorAll("img[data-pose]")];
-  const source = (img, look) => `img/${img.dataset.pose}-${look}.webp`;
-  const wear = (look, label) => {
-    root.dataset.look = look;
-    posed.forEach(i => { i.src = source(i, look); });
-    label.classList.add("hatched"); label.classList.remove("cracking");
-    speak(look);
-    document.querySelector("meta[name=theme-color]").content = getComputedStyle(root).getPropertyValue("--ground").trim();
-  };
-  const fetched = src => { const i = new Image(); i.src = src; return i.decode().catch(() => {}); };
-  const pause = ms => new Promise(r => setTimeout(r, ms));
-  let latest, wanted;
-  $("looks").addEventListener("change", async e => {
-    const look = wanted = e.target.value, label = e.target.parentElement, whelp = label.querySelector(".whelp"), isNew = !label.classList.contains("hatched");
-    whelp.src ||= whelp.dataset.src;
-    if (isNew && moving) label.classList.add("cracking");
-    // Have the new dragon's pictures ready first, but never keep anyone waiting for long.
-    await Promise.all([Promise.race([Promise.all([...posed.map(i => source(i, look)), `img/scene-${look}.webp`, whelp.src].map(fetched)), pause(2500)]), moving && isNew && pause(560)]);
-    if (wanted !== look) return label.classList.remove("cracking");
-    const pop = () => isNew && moving && whelp.animate([{ transform: "scale(.3)" }, { transform: "scale(1.16)", offset: .45 }, { transform: "scale(.95)", offset: .72 }, { transform: "none" }], { duration: 620, easing: "ease-out" });
-    if (!moving || !document.startViewTransition) { wear(look, label); pop(); return; }
-    const b = label.querySelector(".spot").getBoundingClientRect();
-    const x = b.left + b.width / 2, y = b.top + b.height / 2;
-    const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    root.classList.add("recolouring");
-    const change = latest = document.startViewTransition(() => wear(look, label));
-    change.ready.then(() => { pop(); root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${reach}px at ${x}px ${y}px)`] },
-      { duration: 950, easing: "cubic-bezier(.45, 0, .15, 1)", fill: "both", pseudoElement: "::view-transition-new(root)" }); }).catch(() => {});
-    change.finished.finally(() => latest === change && root.classList.remove("recolouring"));
-  });
 }
 
 // Fireworks, drawn only while they are in the air.
