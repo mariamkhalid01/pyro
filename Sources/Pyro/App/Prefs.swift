@@ -10,6 +10,7 @@ enum Prefs {
         static let autoStartBreaks = "autoStartBreaks"
         static let focusSound = "focusSound"
         static let companionHidden = "dino.hidden"
+        static let lockSeconds = "lockSeconds"
         static let appearance = "appearance"
         static let onboarded = "onboarded"
     }
@@ -20,7 +21,7 @@ enum Prefs {
         d.register(defaults: [
             Key.focusMinutes: 25, Key.breakMinutes: 5, Key.longBreakMinutes: 15,
             Key.longBreakEvery: 4, Key.autoStartBreaks: false, Key.focusSound: true,
-            Key.companionHidden: false,
+            Key.companionHidden: false, Key.lockSeconds: 60,
         ])
     }
 
@@ -30,6 +31,7 @@ enum Prefs {
     static var longBreakEvery: Int { max(2, d.integer(forKey: Key.longBreakEvery)) }
     static var autoStartBreaks: Bool { d.bool(forKey: Key.autoStartBreaks) }
     static var focusSound: Bool { d.bool(forKey: Key.focusSound) }
+    static var lockSeconds: Int { d.integer(forKey: Key.lockSeconds) }
     static var companionHidden: Bool {
         get { d.bool(forKey: Key.companionHidden) }
         set { d.set(newValue, forKey: Key.companionHidden) }

@@ -6,6 +6,7 @@ struct SettingsView: View {
         TabView {
             GeneralSettings().tabItem { Label("General", systemImage: "gearshape") }
             FocusSettings().tabItem { Label("Focus", systemImage: "timer") }
+            ShortcutSettings().tabItem { Label("Shortcuts", systemImage: "command") }
             PermissionSettings().tabItem { Label("Permissions", systemImage: "hand.raised") }
         }
         .frame(width: 520, height: 430)
@@ -82,6 +83,26 @@ private struct FocusSettings: View {
                     }
                     .disabled(model.focus.records.isEmpty)
                 }
+            }
+        }
+        .formStyle(.grouped)
+    }
+}
+
+private struct ShortcutSettings: View {
+    @AppStorage(Prefs.Key.lockSeconds) private var lockSeconds = 60
+    var body: some View {
+        Form {
+            Section {
+                LabeledContent("Command bar") { ShortcutField(name: "palette") }
+                LabeledContent("Clipboard history") { ShortcutField(name: "clipboard") }
+                LabeledContent("Start focus session") { ShortcutField(name: "focus.start") }
+                LabeledContent("Clean keyboard") { ShortcutField(name: "keyboard.lock") }
+            } footer: {
+                Text("Click a shortcut, then press new keys. Delete removes it. The Quick actions page has a shortcut for everything else.").foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+            }
+            Section {
+                Picker("Lock the keyboard for", selection: $lockSeconds) { ForEach([30, 60, 120, 300], id: \.self) { Text(TimeInterval($0).spoken).tag($0) } }
             }
         }
         .formStyle(.grouped)

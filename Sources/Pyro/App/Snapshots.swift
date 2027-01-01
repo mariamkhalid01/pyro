@@ -52,7 +52,7 @@ enum Snapshots {
 
     private static func extras(_ model: AppModel) -> [(String, AnyView)] {
         func wrap(_ v: some View) -> AnyView { AnyView(v.environment(model).background(Color(nsColor: .windowBackgroundColor))) }
-        return [("x-settings", wrap(SettingsView())), ("x-onboarding", wrap(OnboardingView {})), ("x-quickpanel", wrap(QuickPanel {}))]
+        return [("x-palette", wrap(PaletteView())), ("x-settings", wrap(SettingsView())), ("x-onboarding", wrap(OnboardingView {})), ("x-quickpanel", wrap(QuickPanel {}))]
     }
 
     private static func write(_ view: NSView, to url: URL) {

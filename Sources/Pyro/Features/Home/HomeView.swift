@@ -22,7 +22,7 @@ struct HomeView: View {
             }
             RowGroup(title: "Tools") {
                 Row(symbol: "keyboard", title: "Clean keyboard", detail: "Blocks key presses while you wipe the keys.") {
-                    Button(model.keyboardLocked ? "Unlock" : "Lock keys") { model.toggleKeyboardLock() }
+                    Button(model.lock.active ? "Unlock" : "Lock keys") { model.toggleKeyboardLock() }
                 }
                 Row(symbol: "flame", title: "Dragon companion", detail: "Lives on your desktop and keeps you company.", last: true) {
                     Toggle("Show the dragon", isOn: Binding(get: { model.companionVisible }, set: { _ in model.toggleCompanion() }))

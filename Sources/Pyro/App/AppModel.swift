@@ -9,28 +9,37 @@ final class AppModel {
     let permissions = Permissions()
     let cleanup = Cleanup()
     let monitor = MonitorModel()
+    let launcher = LauncherModel()
+    let clipboard = Clipboard()
+    let keepAwake = KeepAwake()
+    let hotKeys = HotKeys()
+    let palette = Palette()
     let junk = JunkModel()
     let storage = StorageModel()
     let largeFiles = LargeFilesModel()
     let duplicates = DuplicatesModel()
     let uninstaller = UninstallerModel()
     let startup = StartupModel()
-    @ObservationIgnored let lock = KeyboardLock()
+    let lock = KeyboardLock()
     @ObservationIgnored let companion: CompanionController
 
     var section: AppSection = .home
     var companionVisible = !Prefs.companionHidden
-    private(set) var keyboardLocked = false
 
     @ObservationIgnored var openWindow: (() -> Void)?
     @ObservationIgnored var openSettings: (() -> Void)?
 
     init() {
         companion = CompanionController(focus: focus, lock: lock)
-        lock.onChange = { [unowned self] in
-            keyboardLocked = lock.active
-            companion.lockChanged()
+        palette.model = self
+        hotKeys.onPress = { [unowned self] name in
+            switch name {
+            case "palette": palette.toggle(.everything)
+            case "clipboard": palette.toggle(.clipboard)
+            default: QuickActions.run(name, self)
+            }
         }
+        lock.onChange = { [unowned self] in companion.lockChanged() }
         focus.onChange = { [unowned self] in companion.focusChanged() }
         focus.onFinish = { [unowned self] in finished($0) }
     }
@@ -62,14 +71,16 @@ final class AppModel {
 
     func toggleKeyboardLock() {
         if lock.active { lock.stop(); return }
+        let seconds = Prefs.lockSeconds
         let confirmed = Dialog.confirm(
             "Clean keyboard?",
-            "Pyro will block ordinary keyboard input for up to 60 seconds. Use the mouse Unlock button or Control + Option + Shift + Esc to unlock early. The trackpad remains usable.",
+            "Pyro will block ordinary keyboard input for up to \(TimeInterval(seconds).spoken). To unlock sooner, click Unlock, or hold Esc for 3 seconds. The trackpad keeps working.\n\nThe power button and Touch ID are not blocked.",
             action: "Start cleaning")
         guard confirmed else { return }
-        switch lock.start() {
+        switch lock.start(seconds: TimeInterval(seconds)) {
         case .started: break
         case .permissionRequired: Dialog.inform("Pyro needs Accessibility access", "Allow Pyro in System Settings → Privacy & Security → Accessibility, then try again.")
+        case .secureInput: Dialog.inform("The keyboard was not locked", "A password field is active somewhere, and macOS protects its keys from every app. Click away from it, then try again.")
         case .unavailable: Dialog.inform("The keyboard was not locked", "macOS would not let Pyro intercept the keyboard. Check Accessibility and Input Monitoring in System Settings.")
         }
     }
@@ -99,4 +110,9 @@ enum Dialog {
         NSApp.activate(ignoringOtherApps: true)
         alert.runModal()
     }
+}
+
+extension TimeInterval {
+    /// "60 seconds", "2 minutes".
+    var spoken: String { self <= 90 ? "\(Int(self)) seconds" : Int(self / 60).counted("minute") }
 }

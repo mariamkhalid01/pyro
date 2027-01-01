@@ -22,6 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         #endif
 
         statusItem = StatusItem(model: model)
+        model.hotKeys.activate()
         model.companion.launch()
         if UserDefaults.standard.bool(forKey: Prefs.Key.onboarded) {
             NSApp.setActivationPolicy(.accessory)
@@ -43,6 +44,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         model.lock.onChange = nil; model.lock.stop()
+        model.keepAwake.stop()
         model.focus.onChange = nil
         model.focus.suspendForQuit()
         model.companion.shutDown()

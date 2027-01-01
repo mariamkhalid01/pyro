@@ -1,3 +1,4 @@
+import Charts
 import SwiftUI
 import PyroCore
 
@@ -102,6 +103,7 @@ struct FocusHistoryView: View {
                 Figure(value: stats.totalSeconds.hoursMinutes, label: "All time")
             }
             if !model.focus.records.isEmpty {
+                FocusChart(days: stats.lastDays(14, from: now))
                 RowGroup(title: "Recent sessions") {
                     let recent = Array(model.focus.records.suffix(8).reversed())
                     ForEach(recent) { r in
@@ -116,6 +118,46 @@ struct FocusHistoryView: View {
                     }
                 }
             }
+        }
+    }
+}
+
+/// Minutes focused on each of the last 14 days.
+private struct FocusChart: View {
+    let days: [FocusDay]
+    @State private var hovered: Date?
+
+    var body: some View {
+        let hit = days.first { d in hovered.map { Calendar.current.isDate($0, inSameDayAs: d.day) } ?? false }
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("Last 14 days").font(.system(size: 13, weight: .semibold)).foregroundStyle(.secondary)
+                Spacer()
+                if let hit {
+                    Text("\(hit.day.formatted(.dateTime.weekday().day().month())): \(hit.seconds.hoursMinutes), \(hit.completed.counted("session"))").font(.system(size: 12)).monospacedDigit()
+                }
+            }
+            Chart(days) { d in
+                BarMark(x: .value("Day", d.day, unit: .day), y: .value("Minutes", d.seconds / 60), width: .ratio(0.6))
+                    .foregroundStyle(Design.seriesA.opacity(hit == nil || hit?.id == d.id ? 1 : 0.45))
+                    .clipShape(UnevenRoundedRectangle(topLeadingRadius: 4, topTrailingRadius: 4))
+                    .accessibilityLabel(d.day.formatted(date: .abbreviated, time: .omitted))
+                    .accessibilityValue(d.seconds.hoursMinutes)
+            }
+            .chartYScale(domain: 0...max(30, (days.map(\.seconds).max() ?? 0) / 60 * 1.1))
+            .chartYAxis {
+                AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) { v in
+                    AxisGridLine().foregroundStyle(Design.hairline)
+                    AxisValueLabel { if let m = v.as(Double.self) { Text("\(Int(m)) min").font(.system(size: 10)).foregroundStyle(.secondary) } }
+                }
+            }
+            .chartXAxis { AxisMarks(values: .stride(by: .day, count: 2)) { _ in AxisValueLabel(format: .dateTime.day().month(.abbreviated), centered: true).font(.system(size: 10)) } }
+            .chartOverlay { proxy in
+                Rectangle().fill(.clear).contentShape(Rectangle()).onContinuousHover { phase in
+                    if case .active(let at) = phase { hovered = proxy.value(atX: at.x, as: Date.self) } else { hovered = nil }
+                }
+            }
+            .frame(height: 130)
         }
     }
 }

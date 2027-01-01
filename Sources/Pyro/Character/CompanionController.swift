@@ -185,12 +185,12 @@ final class CompanionController {
         avatar.guarding = lock.active
         guard lock.active else { say("Keyboard unlocked!"); return }
         endEntrance(); dismissBubble()
-        let size = NSSize(width: 300, height: 230)
+        let size = CleaningCard.size
         let visible = (NSScreen.main ?? NSScreen.screens.first)?.visibleFrame ?? NSRect(x: 0, y: 0, width: 800, height: 600)
         let p = DinoPanel.floating(size: size)
         p.hasShadow = true
         p.setFrameOrigin(NSPoint(x: visible.midX - size.width / 2, y: visible.midY - size.height / 2))
-        p.contentView = FirstMouseHostingView(rootView: CleaningCard(unlock: { [weak self] in self?.lock.stop() }))
+        p.contentView = FirstMouseHostingView(rootView: CleaningCard(lock: lock))
         cleaningPanel = p; p.orderFrontRegardless()
         updateVisibility(); avatar.react(.idle)
         say("I'll guard your keyboard!")

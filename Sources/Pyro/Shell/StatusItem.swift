@@ -103,7 +103,9 @@ struct QuickPanel: View {
             Divider()
             VStack(spacing: 2) {
                 item("Open Pyro", "macwindow") { model.openWindow?() }
-                item(model.keyboardLocked ? "Unlock keyboard" : "Clean keyboard", "keyboard") { model.toggleKeyboardLock() }
+                item("Command bar", "command") { model.palette.show(.everything) }
+                item(model.lock.active ? "Unlock keyboard" : "Clean keyboard", "keyboard") { model.toggleKeyboardLock() }
+                item(model.keepAwake.active ? "Let the Mac sleep" : "Keep the Mac awake", "cup.and.heat.waves") { QuickActions.run("awake.toggle", model) }
                 item(model.companionVisible ? "Hide the dragon" : "Show the dragon", "flame") { model.toggleCompanion() }
                 item("Settings", "gearshape") { model.openSettings?() }
             }
