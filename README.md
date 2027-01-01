@@ -1,5 +1,3 @@
-<img src="assets/readme-studio.svg" width="100%" alt="Pyro — project banner" />
-
 # Pyro
 
 [Install](#install) · [What it does](#what-it-does) · [Safe cleaning](#how-cleaning-stays-safe) · [Keyboard lock](#if-the-keyboard-is-locked)
