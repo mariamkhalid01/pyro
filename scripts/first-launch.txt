@@ -1,0 +1,20 @@
+Installing Pyro
+
+1. Drag Pyro onto the Applications folder in this window.
+2. Open Pyro from Applications.
+
+The first time, macOS says it cannot check Pyro for malicious software. That is
+because this copy is not notarized: notarizing needs a paid Apple developer
+account, which this free project does not have.
+
+If you are happy to open it:
+
+  macOS 15 and later
+    Close the message. Open System Settings, choose Privacy & Security, scroll
+    down to Security and press "Open Anyway" beside Pyro. Confirm once.
+
+  macOS 14
+    Control-click Pyro in Applications, choose Open, then press Open.
+
+You only do this once for each version. You can also read the source and build
+it yourself: https://github.com/mariamkhalid01/pyro

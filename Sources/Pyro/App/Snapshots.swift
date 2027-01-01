@@ -68,5 +68,47 @@ enum Snapshots {
         view.cacheDisplay(in: view.bounds, to: rep)
         try? rep.representation(using: .png, properties: [:])?.write(to: url)
     }
+
+    // MARK: Rehearsal
+
+    /// `PYRO_REHEARSE=/folder Pyro` runs the real app, photographs its own windows and logs who has the keyboard.
+    static func rehearseIfRequested(model: AppModel, windows: Windows) {
+        guard let folder = ProcessInfo.processInfo.environment["PYRO_REHEARSE"] else { return }
+        let out = URL(fileURLWithPath: folder, isDirectory: true)
+        try? FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
+        let front = { NSWorkspace.shared.frontmostApplication?.localizedName ?? "none" }
+        Task {
+            print("before:", front(), "due:", model.celebrations.birthday.isDue(at: Date()))
+            let start = Date()
+            for n in 0..<14 {
+                try? await Task.sleep(for: .milliseconds(1500))
+                let sky = NSApp.windows.first { $0.isVisible && $0.frame.size == NSScreen.main?.frame.size }
+                let t = Int(Date().timeIntervalSince(start) * 10)
+                print("\(t) playing=\(model.celebrations.playing) front=\(front()) key=\(NSApp.keyWindow != nil) skyClicksThrough=\(sky?.ignoresMouseEvents.description ?? "-")")
+                if let sky { photograph(sky, out.appendingPathComponent("sky-\(n).png")) }
+            }
+            print("celebrated:", !model.celebrations.birthday.isDue(at: Date()))
+            model.section = .dragon; windows.showMain()
+            try? await Task.sleep(for: .seconds(2))
+            guard let w = windows.mainWindow else { return NSApp.terminate(nil) }
+            print("waiting:", model.dragons.waiting.map(\.title))
+            photograph(w, out.appendingPathComponent("hatch-0.png"))
+            let spot = ProcessInfo.processInfo.environment["PYRO_CLICK"]?.split(separator: ",").compactMap { Double($0) } ?? [300, 265]
+            for kind in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                if let e = NSEvent.mouseEvent(with: kind, location: NSPoint(x: spot[0], y: w.frame.height - spot[1]), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: w.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1) { w.sendEvent(e) }
+            }
+            for n in 1...9 { try? await Task.sleep(for: .milliseconds(380)); photograph(w, out.appendingPathComponent("hatch-\(n).png")) }
+            print("waiting after:", model.dragons.waiting.map(\.title))
+            NSApp.terminate(nil)
+        }
+    }
+
+    /// What the window server shows for one of Pyro's own windows, including particles.
+    private static func photograph(_ w: NSWindow, _ url: URL) {
+        typealias Capture = @convention(c) (CGRect, UInt32, UInt32, UInt32) -> Unmanaged<CGImage>?
+        guard let f = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGWindowListCreateImage") else { return }
+        guard let image = unsafeBitCast(f, to: Capture.self)(.null, 8, UInt32(w.windowNumber), 1 << 4 | 1)?.takeRetainedValue() else { print("no picture"); return }
+        try? NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])?.write(to: url)
+    }
 }
 #endif

@@ -34,6 +34,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             windows.showMain()
         }
 
+        #if DEBUG
+        Snapshots.rehearseIfRequested(model: model, windows: windows)
+        #endif
+
         NotificationCenter.default.addObserver(self, selector: #selector(displaysChanged), name: NSApplication.didChangeScreenParametersNotification, object: nil)
         let nc = NSWorkspace.shared.notificationCenter
         nc.addObserver(self, selector: #selector(willSleep), name: NSWorkspace.willSleepNotification, object: nil)

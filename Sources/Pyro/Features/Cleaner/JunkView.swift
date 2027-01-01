@@ -181,7 +181,7 @@ struct ActionBar<Content: View>: View {
             content
         }
         .padding(.horizontal, Design.gutter).padding(.vertical, 14)
-        .background(.bar)
+        .background(Design.deep)
         .overlay(alignment: .top) { Rectangle().fill(Design.hairline).frame(height: 1) }
     }
 }

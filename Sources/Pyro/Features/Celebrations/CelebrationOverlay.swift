@@ -84,8 +84,12 @@ final class FireworksView: NSView {
     func play() {
         guard let layer else { return }
         let colours = DragonLook.allCases.map { LairColours.of($0).flame }
-        for n in 0..<11 {
-            let at = 0.5 + Double(n) * 1.05
+        // A little dusk, so the sparks also show on a pale wallpaper. Faint enough to keep reading through.
+        layer.backgroundColor = NSColor(hex: 0x0A1020).withAlphaComponent(0.3).cgColor
+        let dusk = CABasicAnimation(keyPath: "backgroundColor"); dusk.fromValue = NSColor.clear.cgColor; dusk.duration = 1
+        layer.add(dusk, forKey: nil)
+        for n in 0..<18 {
+            let at = 0.5 + Double(n) * 0.64
             let side: CGFloat = n % 2 == 0 ? 0.24 : 0.76
             let spot = CGPoint(x: bounds.width * (side + .random(in: -0.16...0.16)), y: bounds.height * .random(in: 0.6...0.86))
             rocket(to: spot, after: at, colours[n % colours.count], in: layer)
