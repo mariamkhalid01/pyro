@@ -39,8 +39,16 @@ enum Snapshots {
             for section in AppSection.allCases where only?.contains(section.rawValue) ?? true {
                 model.section = section
                 try? await Task.sleep(for: .milliseconds(section == .monitor ? 9_000 : section == .home ? 2_600 : 600))
-                if let view = windows.mainWindow?.contentView?.superview { write(view, to: out.appendingPathComponent(section.rawValue + ".png")) }
+                if let w = windows.mainWindow { photograph(w, out.appendingPathComponent(section.rawValue + ".png")) }
             }
+            if only?.contains("focus") ?? true, let w = windows.mainWindow {
+                model.section = .focus
+                model.startFocus(.focus, label: "Thesis chapter 2")
+                try? await Task.sleep(for: .seconds(2))
+                photograph(w, out.appendingPathComponent("focus-running.png"))
+                model.focus.cancel()
+            }
+            if ProcessInfo.processInfo.environment["PYRO_ART"] != nil { exportArt(to: out) }
             for (name, view) in extras(model) {
                 let host = NSHostingView(rootView: view)
                 host.frame.size = host.fittingSize
@@ -67,6 +75,21 @@ enum Snapshots {
         guard let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
         view.cacheDisplay(in: view.bounds, to: rep)
         try? rep.representation(using: .png, properties: [:])?.write(to: url)
+    }
+
+    /// The repainted dragons, their eggs and their landscapes, for the website.
+    private static func exportArt(to out: URL) {
+        for look in DragonLook.allCases {
+            for pose in ["idle", "reading", "sleeping", "fire", "flyUp"] {
+                guard let image = DragonArt.image(pose, look: look) else { continue }
+                let rep = NSBitmapImageRep(cgImage: DragonArt.bitmap(image)!)
+                try? rep.representation(using: .png, properties: [:])?.write(to: out.appendingPathComponent("art-\(pose)-\(look.rawValue).png"))
+            }
+            for (name, view) in [("egg", AnyView(EggView(look: look, growth: 1).frame(width: 260, height: 320))), ("scene", AnyView(LairScene(look: look, ledge: 0.12, moon: UnitPoint(x: 0.74, y: 0.42)).frame(width: 1000, height: 560)))] {
+                let r = ImageRenderer(content: view); r.scale = 2
+                if let image = r.cgImage { try? NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])?.write(to: out.appendingPathComponent("art-\(name)-\(look.rawValue).png")) }
+            }
+        }
     }
 
     // MARK: Rehearsal

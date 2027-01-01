@@ -200,30 +200,100 @@ const moving = document.documentElement.classList.contains("moving");
   document.fonts?.ready.then(() => choose(at));
 }
 
-// The dragons
+// The dragons. Eggs hatch when you pick them, and the page puts on that dragon's colours.
 {
-  const looks = [["ember", "Ember", "Yours from the start", "none"], ["moss", "Moss", "3 sessions", "hue-rotate(100deg) saturate(.8)"], ["frost", "Frost", "10 sessions", "hue-rotate(-158deg) saturate(.85) brightness(1.1)"],
-    ["amethyst", "Amethyst", "25 sessions", "hue-rotate(-83deg) saturate(.85)"], ["gold", "Gold", "50 sessions", "hue-rotate(35deg) saturate(1.15) brightness(1.1)"], ["shadow", "Shadow", "100 sessions", "saturate(.12) brightness(.8)"]];
-  $("looks").innerHTML = looks.map(([id, name, need, filter]) => `<label><input type="radio" name="look" value="${id}"${id === "ember" ? " checked" : ""}><img src="img/idle.webp" alt="" width="600" height="496" loading="lazy" style="filter:${filter}"><b>${name}</b><span>${need}</span></label>`).join("");
-  const root = document.documentElement;
-  const wear = look => {
+  const looks = [
+    ["ember", "Ember", "Yours from the start", "Hello! Hello! Hello!", "First out of the shell and first to every job. Hops when excited, which is always."],
+    ["moss", "Moss", "3 sessions", "Oh. Hello there.", "Naps in sunny spots, grows a leaf for every kindness, and has never once hurried."],
+    ["frost", "Frost", "10 sessions", "You are right on schedule.", "Keeps a tidy cave and a tidier schedule. Shivers with joy at an empty inbox."],
+    ["amethyst", "Amethyst", "25 sessions", "I dreamt about you.", "Floats a little when nobody is looking. Collects crystals and half-finished ideas."],
+    ["gold", "Gold", "50 sessions", "You may applaud.", "Wears the crown to breakfast. Believes every finished task deserves a fanfare."],
+    ["shadow", "Shadow", "100 sessions", "You found me.", "Arrives without a sound and stays up late with you. The rarest company there is."]];
+  $("looks").innerHTML = looks.map(([id, name, need]) => `<label${id === "ember" ? ' class="hatched"' : ""}><input type="radio" name="look" value="${id}"${id === "ember" ? " checked" : ""}>
+    <span class="spot">${id === "ember" ? "" : `<img class="egg" src="img/egg-${id}.webp" alt="" width="260" height="320" loading="lazy">`}<img class="whelp" ${id === "ember" ? "" : "data-"}src="img/idle-${id}.webp" alt="" width="640" height="530"></span><b>${name}</b><span class="need">${need}</span></label>`).join("");
+  const root = document.documentElement, says = $("says");
+  const speak = id => { const [, , , line, story] = looks.find(l => l[0] === id), q = document.createElement("q"); q.textContent = line; says.replaceChildren(q, " ", story); };
+  speak("ember");
+  const posed = [...document.querySelectorAll("img[data-pose]")];
+  const source = (img, look) => `img/${img.dataset.pose}-${look}.webp`;
+  const wear = (look, label) => {
     root.dataset.look = look;
+    posed.forEach(i => { i.src = source(i, look); });
+    label.classList.add("hatched"); label.classList.remove("cracking");
+    speak(look);
     document.querySelector("meta[name=theme-color]").content = getComputedStyle(root).getPropertyValue("--ground").trim();
   };
-  let latest;
-  $("looks").addEventListener("change", e => {
-    const look = e.target.value;
-    if (!moving || !document.startViewTransition) return wear(look);
-    const b = e.target.parentElement.querySelector("img").getBoundingClientRect();
+  const fetched = src => { const i = new Image(); i.src = src; return i.decode().catch(() => {}); };
+  const pause = ms => new Promise(r => setTimeout(r, ms));
+  let latest, wanted;
+  $("looks").addEventListener("change", async e => {
+    const look = wanted = e.target.value, label = e.target.parentElement, whelp = label.querySelector(".whelp"), isNew = !label.classList.contains("hatched");
+    whelp.src ||= whelp.dataset.src;
+    if (isNew && moving) label.classList.add("cracking");
+    // Have the new dragon's pictures ready first, but never keep anyone waiting for long.
+    await Promise.all([Promise.race([Promise.all([...posed.map(i => source(i, look)), `img/scene-${look}.webp`, whelp.src].map(fetched)), pause(2500)]), moving && isNew && pause(560)]);
+    if (wanted !== look) return label.classList.remove("cracking");
+    const pop = () => isNew && moving && whelp.animate([{ transform: "scale(.3)" }, { transform: "scale(1.16)", offset: .45 }, { transform: "scale(.95)", offset: .72 }, { transform: "none" }], { duration: 620, easing: "ease-out" });
+    if (!moving || !document.startViewTransition) { wear(look, label); pop(); return; }
+    const b = label.querySelector(".spot").getBoundingClientRect();
     const x = b.left + b.width / 2, y = b.top + b.height / 2;
     const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
     root.classList.add("recolouring");
-    const change = latest = document.startViewTransition(() => wear(look));
-    change.ready.then(() => root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${reach}px at ${x}px ${y}px)`] },
-      { duration: 950, easing: "cubic-bezier(.45, 0, .15, 1)", fill: "both", pseudoElement: "::view-transition-new(root)" })).catch(() => {});
+    const change = latest = document.startViewTransition(() => wear(look, label));
+    change.ready.then(() => { pop(); root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${reach}px at ${x}px ${y}px)`] },
+      { duration: 950, easing: "cubic-bezier(.45, 0, .15, 1)", fill: "both", pseudoElement: "::view-transition-new(root)" }); }).catch(() => {});
     change.finished.finally(() => latest === change && root.classList.remove("recolouring"));
   });
 }
+
+// Fireworks, drawn only while they are in the air.
+{
+  const fuse = $("fuse"), flames = ["#ffb23e", "#c8ee6b", "#a9dcff", "#f0b4ff", "#ffd84a", "#b9f3e1"];
+  let busy = false;
+  fuse.addEventListener("click", () => {
+    if (busy) return;
+    if (!moving) { fuse.textContent = "Happy birthday, whenever it is"; return; }
+    busy = true;
+    const sky = document.createElement("canvas"), d = Math.min(devicePixelRatio, 2), W = innerWidth, H = innerHeight;
+    sky.id = "sky"; sky.width = W * d; sky.height = H * d; sky.setAttribute("aria-hidden", "true"); document.body.append(sky);
+    const ctx = sky.getContext("2d"); ctx.scale(d, d);
+    const rise = .85, fall = 1.9, count = W < 700 ? 90 : 170;
+    const rockets = Array.from({ length: 11 }, (_, n) => ({ at: n * .42, x: W * (.12 + .76 * Math.random()), y: H * (.14 + .32 * Math.random()), lean: (Math.random() - .5) * 90, colour: flames[n % 6],
+      sparks: Array.from({ length: count }, () => { const a = Math.random() * 6.283, v = (.35 + .65 * Math.sqrt(Math.random())) * Math.min(W, H) * .34; return [Math.cos(a) * v, Math.sin(a) * v, .6 + Math.random() * .4]; }) }));
+    const start = performance.now();
+    const draw = now => {
+      const t = (now - start) / 1000; let alive = false;
+      ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = "lighter";
+      for (const r of rockets) {
+        const a = t - r.at; if (a < rise + fall) alive = true;
+        if (a < 0 || a > rise + fall) continue;
+        ctx.fillStyle = r.colour;
+        if (a < rise) { const e = 1 - (1 - a / rise) ** 2.4; ctx.globalAlpha = .9; ctx.fillRect(r.x + r.lean * (1 - e), H + (r.y - H) * e, 2.5, 14); continue; }
+        const b = a - rise, drag = 1 - Math.exp(-3 * b);
+        for (const [vx, vy, life] of r.sparks) {
+          const left = 1 - b / (fall * life); if (left <= 0) continue;
+          ctx.globalAlpha = Math.min(1, left * 1.6); const s = 1.2 + left * 2.2;
+          ctx.fillRect(r.x + vx * drag, r.y + vy * drag + 46 * b * b, s, s);
+        }
+      }
+      if (alive) requestAnimationFrame(draw); else { sky.remove(); busy = false; }
+    };
+    requestAnimationFrame(draw);
+  });
+}
+
+// The newest release, straight from GitHub, so the page never promises a version that is not there.
+fetch("https://api.github.com/repos/mariamkhalid01/pyro/releases/latest").then(r => r.ok ? r.json() : null).then(release => {
+  const dmg = release?.assets.find(a => a.name.endsWith(".dmg"));
+  if (!dmg) return;
+  const version = release.tag_name.replace(/^v/, "");
+  const when = new Date(release.published_at).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+  $("download").href = dmg.browser_download_url;
+  $("download").textContent = `Download Pyro ${version}`;
+  const notes = document.createElement("a"); notes.href = release.html_url; notes.textContent = "What changed";
+  $("release").replaceChildren(`${(dmg.size / 1e6).toFixed(1)} MB disk image, released ${when}. `, notes);
+  document.querySelector("[data-version]").textContent = `. Version ${version}`;
+}).catch(() => {});
 
 // The dragon only breathes fire once you can see it.
 if (moving && "IntersectionObserver" in window) {

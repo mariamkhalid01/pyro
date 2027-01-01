@@ -104,8 +104,17 @@ struct Motes: NSViewRepresentable {
             guard new != look else { return }
             look = new; needsLayout = true
             emitter.emitterCells = new.map { [Spark.mote($0)] }
-            emitter.birthRate = new == nil ? 0 : 1
+            rest()
         }
+        /// Nothing drifts while nobody can see it.
+        private func rest() { emitter.birthRate = look != nil && window?.occlusionState.contains(.visible) == true ? 1 : 0 }
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            NotificationCenter.default.removeObserver(self)
+            if let window { NotificationCenter.default.addObserver(self, selector: #selector(occlusionChanged), name: NSWindow.didChangeOcclusionStateNotification, object: window) }
+            rest()
+        }
+        @objc private func occlusionChanged() { rest() }
         override func layout() {
             super.layout()
             let falls = look?.motesFall == true
