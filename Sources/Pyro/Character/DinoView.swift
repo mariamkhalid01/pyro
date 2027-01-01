@@ -45,7 +45,6 @@ final class DinoView: NSView {
     }
     func setActive(_ value: Bool) { active = value; schedule(); if !active { sprite.removeAllAnimations() }; updatePose() }
     func react(_ value: Mood) { guard active || value == .idle else { return }; mood = value; schedule(); updatePose() }
-    func extendWalk() {}
     private func updatePose() {
         let pose = isNapping || sessionPose == .resting ? "sleeping" : sessionPose == .reading ? "reading" : "idle"
         guard pose != currentPose else { return }
