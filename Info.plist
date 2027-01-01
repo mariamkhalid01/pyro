@@ -12,4 +12,10 @@
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>LSUIElement</key><true/>
 <key>NSHighResolutionCapable</key><true/>
+<key>NSHumanReadableCopyright</key><string>Copyright Mariam Khalid. Free for noncommercial use.</string>
+<key>NSDesktopFolderUsageDescription</key><string>Pyro reads this folder only when you scan it, clean it or choose a file in it.</string>
+<key>NSDocumentsFolderUsageDescription</key><string>Pyro reads this folder only when you scan it, clean it or choose a file in it.</string>
+<key>NSDownloadsFolderUsageDescription</key><string>Pyro reads this folder only when you scan it, clean it or choose a file in it.</string>
+<key>NSRemovableVolumesUsageDescription</key><string>Pyro reads this folder only when you scan it, clean it or choose a file in it.</string>
+<key>NSNetworkVolumesUsageDescription</key><string>Pyro reads this folder only when you scan it, clean it or choose a file in it.</string>
 </dict></plist>

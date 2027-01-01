@@ -14,6 +14,7 @@ enum Snapshots {
         try? FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
         Task {
             UserDefaults.standard.set(true, forKey: Prefs.Key.onboarded)
+            if ProcessInfo.processInfo.environment["PYRO_LIGHT"] != nil { Appearance.light.apply() }
             windows.showMain()
             windows.mainWindow?.setContentSize(NSSize(width: 1080, height: 720))
             // Point scans at a prepared folder, so pictures never show real files.
@@ -37,7 +38,7 @@ enum Snapshots {
             if !samples.isEmpty { model.images.start() }
             for section in AppSection.allCases where only?.contains(section.rawValue) ?? true {
                 model.section = section
-                try? await Task.sleep(for: .milliseconds(section == .monitor ? 12_000 : 700))
+                try? await Task.sleep(for: .milliseconds(section == .monitor ? 12_000 : section == .home ? 1_600 : 700))
                 if let view = windows.mainWindow?.contentView?.superview { write(view, to: out.appendingPathComponent(section.rawValue + ".png")) }
             }
             for (name, view) in extras(model) {
