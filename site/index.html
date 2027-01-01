@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en" data-look="ember">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pyro: a dragon that keeps your Mac's tools together</title>
+<meta name="description" content="Pyro is a free Mac app with a focus timer, a careful cleaner, window snapping and fifteen more tools in one place, kept by a dragon who lives on your desktop.">
+<meta name="theme-color" content="#123640">
+<meta property="og:title" content="Pyro">
+<meta property="og:description" content="Your Mac's best tools are all over the place. I sent a dragon to fetch them.">
+<meta property="og:type" content="website">
+<link rel="icon" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<link rel="preload" as="image" href="img/flyUp.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@400..700&family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="main.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <a class="name" href="#top">Pyro</a>
+  <nav aria-label="Main">
+    <a href="#story">Story</a>
+    <a href="#tools">Tools</a>
+    <a href="#dragons">Dragons</a>
+    <a href="https://github.com/mariamkhalid01/pyro">GitHub</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="pitch">
+      <h1>Your Mac’s best tools are all over the place. I sent a dragon to fetch them.</h1>
+      <p>Pyro is a free Mac app that puts a focus timer, a careful cleaner, window snapping and fifteen more tools in one hoard. The dragon comes with it.</p>
+      <a class="button" href="#get">Get Pyro</a>
+    </div>
+    <div class="hoard" aria-hidden="true">
+      <div class="coins" id="coins"></div>
+      <img class="dragon fly" src="img/flyUp.webp" alt="" width="830" height="996">
+      <img class="dragon sit" src="img/idle.webp" alt="" width="600" height="496">
+      <p class="caption" id="caption"></p>
+    </div>
+  </section>
+
+  <section class="story" id="story">
+    <img class="dragon" src="img/reading.webp" alt="The dragon lying down with a book" width="600" height="362" loading="lazy">
+    <div>
+      <h2>Why a dragon</h2>
+      <p>I spend a lot of my life on my laptop. Most of what I need is already out there somewhere: one thing is buried in System Settings, another hides behind a shortcut I never remember, and the rest are ten small apps with ten small icons.</p>
+      <p>I also love dragons, a lot. So if I was going to gather everything into one place, I figured I might as well make it cool while I was at it.</p>
+      <p>Now the tools live together, and something with wings looks after them.</p>
+      <p class="signed">Mariam</p>
+    </div>
+  </section>
+
+  <section class="tools" id="tools">
+    <div class="lead">
+      <h2>Ask, and it’s fetched</h2>
+      <p>In Pyro you press <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>Space</kbd> in any app and say what you need. Try it here: type “window”, a sum like “18*24”, or “gs sleep” to search Google Scholar.</p>
+    </div>
+    <div class="palette">
+      <input id="ask" type="text" placeholder="What do you need?" aria-label="Try the command bar" role="combobox" aria-expanded="true" aria-controls="answers" aria-autocomplete="list" autocomplete="off" spellcheck="false">
+      <ul id="answers" role="listbox" aria-label="Tools"></ul>
+      <p id="about" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="clean">
+    <img class="dragon" src="img/fire.webp" alt="The dragon in flight, breathing fire" width="1094" height="656" loading="lazy">
+    <div>
+      <h2>It breathes fire, but it asks first</h2>
+      <p>Pyro finds caches, old logs, duplicates and apps you forgot about. Then it shows you the list and waits. Nothing goes until you say so.</p>
+      <p>What you clear goes to the Trash, and you can put it back from Cleanup history while it’s still there. System folders are off limits. There’s no “free up RAM” button either, because those don’t make a Mac faster.</p>
+    </div>
+  </section>
+
+  <section class="dragons" id="dragons">
+    <div class="lead">
+      <h2>Finish your work, earn a dragon</h2>
+      <p>It reads while you focus, naps when things go quiet and celebrates when you finish. Enough finished sessions unlock new colours. Here you can try them all on now.</p>
+    </div>
+    <div class="looks" id="looks" role="radiogroup" aria-label="Dragon colours"></div>
+  </section>
+
+  <section class="shots" aria-label="Screenshots">
+    <figure>
+      <img src="img/app-focus.webp" alt="Pyro's Focus page with a 25 minute timer, today's total and a chart of the last 14 days" width="1400" height="933" loading="lazy">
+      <figcaption>Focus sessions, with your streak and the last two weeks.</figcaption>
+    </figure>
+    <figure>
+      <img src="img/app-windows.webp" alt="Pyro's Windows page listing positions such as left half and top right, each with its own shortcut" width="1400" height="933" loading="lazy">
+      <figcaption>Window positions, each with a shortcut you choose.</figcaption>
+    </figure>
+  </section>
+
+  <section class="get" id="get">
+    <div>
+      <h2>Bring one home</h2>
+      <p>Pyro is free for anything noncommercial. There’s no account and no tracking, and your data stays on your Mac.</p>
+      <p>For now you build it yourself, which takes a minute or two. You need macOS 14 or later and Apple’s command line tools. If you don’t have those, run <code>xcode-select --install</code> first.</p>
+      <a class="button" href="https://github.com/mariamkhalid01/pyro">View Pyro on GitHub</a>
+    </div>
+    <div class="terminal">
+      <pre id="commands"><code>git clone https://github.com/mariamkhalid01/pyro.git
+cd pyro
+bash run-pyro.sh</code></pre>
+      <button type="button" id="copy">Copy commands</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <img class="dragon" src="img/sleeping.webp" alt="The dragon asleep" width="600" height="452" loading="lazy">
+  <p>Made by <a href="https://github.com/mariamkhalid01">Mariam Khalid</a>, who should probably close the laptop now.</p>
+</footer>
+</body>
+</html>
